@@ -1,0 +1,184 @@
+From 8b3667dfd8c3c15f6638502a247422458ce50c2f Mon Sep 17 00:00:00 2001
+From: irvingjrrr-debug <374368845+irvingjrrr-debug@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 12:30:36 +0000
+Subject: [PATCH] Open drives over rear USB, and WIDE tempo beyond -40%
+
+- usbb_link: correct the FAT cache address and two cache functions, test the
+  disc-mounted flag for 1 (it is 1 or 2, never 0), and redraw the drive list,
+  which stock text overwrote
+- tempo_wide: patch the second USB pitch path too, and switch it on in
+  mod.conf; speeds beyond about -40% overflowed
+
+Checked in the CDJ-350 emulator only, not on a real deck.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ mods/tempo_wide/cdj350/patch.py      | 14 +++++++++
+ mods/tempo_wide/mod.conf             |  2 +-
+ mods/usbb_link/cdj350/payload/link.c | 19 ++++++++----
+ tests/test_cdj350_tempo_wide.py      | 44 ++++++++++++++++++++++++++++
+ 4 files changed, 73 insertions(+), 6 deletions(-)
+ create mode 100644 tests/test_cdj350_tempo_wide.py
+
+diff --git a/mods/tempo_wide/cdj350/patch.py b/mods/tempo_wide/cdj350/patch.py
+index ffd7beb..a26ef37 100644
+--- a/mods/tempo_wide/cdj350/patch.py
++++ b/mods/tempo_wide/cdj350/patch.py
+@@ -14,6 +14,11 @@ USB_STEP_SPAN = bytes.fromhex('88018915880289118803890d8804890da00e0009')
+ # scaling accurate on USB without altering *0x0CD48D0E for display/panel code.
+ WIDE_MATH_SPAN = bytes.fromhex('d213eefcea13edfa326d050a45ec60534004c901350c45ad')
+ 
++# The second pitch-scaling path (0x0C0C6490..0x0C0C64AC) has the same guard, as
++# on the CDJ-850: turning bf 0x0C0C64B0 into bra takes the overflow-safe
++# multiplier on USB. Without it speeds beyond about 40% overflow.
++WIDE_FALLBACK_SPAN = bytes.fromhex('ed13dec96a43e5f44add3ead060a465c60634004')
++
+ MODS = {
+     'tempowide': DataPatch(
+         what='tempo wide: USB TEMPO steps ±16% -> WIDE (CD step table)',
+@@ -33,4 +38,13 @@ MODS = {
+         reach=6,
+         edits=(Edit(bytes.fromhex('88018935'), bytes.fromhex('88010009')),),
+     ),
++    'tempowidemath2': DataPatch(
++        what='tempo wide: overflow-safe WIDE pitch multiplier on USB, second path',
++        target='main',
++        fw_versions=('1.14',),
++        table=WIDE_FALLBACK_SPAN,
++        before=6,
++        reach=6,
++        edits=(Edit(bytes.fromhex('88018b0d'), bytes.fromhex('8801a00d')),),
++    ),
+ }
+diff --git a/mods/tempo_wide/mod.conf b/mods/tempo_wide/mod.conf
+index c309d7f..7bf79e0 100644
+--- a/mods/tempo_wide/mod.conf
++++ b/mods/tempo_wide/mod.conf
+@@ -4,5 +4,5 @@ MOD_ON=1
+ MOD_OFF=0
+ MOD_DEFAULT=off
+ MOD_MODELS=cdj350
+-MOD_ENV_CDJ350=CDJ_MAIN_TEMPOWIDE+CDJ_MAIN_TEMPOWIDEMATH1
++MOD_ENV_CDJ350=CDJ_MAIN_TEMPOWIDE+CDJ_MAIN_TEMPOWIDEMATH1+CDJ_MAIN_TEMPOWIDEMATH2
+ MOD_DESCRIPTION="WIDE tempo on USB: TEMPO cycles ±6% -> ±10% -> ±16% -> WIDE (±100%)"
+diff --git a/mods/usbb_link/cdj350/payload/link.c b/mods/usbb_link/cdj350/payload/link.c
+index 97b831d..6e75806 100644
+--- a/mods/usbb_link/cdj350/payload/link.c
++++ b/mods/usbb_link/cdj350/payload/link.c
+@@ -53,9 +53,10 @@ enum { MOUNTED, OFF, SWITCHING, LIST, MOUNTING, DETACHING, EXITING, SWITCH_VIA_H
+ #define SLOT_STATE      ((volatile u32 *)0x0C825480)
+ #define SLOT_LETTER     ((volatile u8 *)0x0C7F500C)
+ #define SLOT_LUN        ((volatile u32 *)0x0C80527C)
+-#define FAT_CACHE0      ((void *)0x0C7F5010)    /* 0x10084 bytes */
++#define FAT_CACHE0      ((void *)0x0C7F5014)    /* 0x10084 bytes */
+ #define DIR_CACHE0      ((void *)0x0C805280)    /* 0x20000 bytes */
+ #define DIR_SECT0       ((void *)0x0C825280)
++#define DISC_MOUNTED    (C350_U32(0x0CDC2B20) == 1u)     /* 1 mounted, 2 not; never 0 */
+ #define USB_MODE        C350_U32(0x0CDC0464)    /* 1 host (USB-A), 2 function (USB-B), 3 paused */
+ #define PANEL_SOURCES   C350_U16(0x0CD484A6)    /* w9: USB=1, DISC=2, PC=4 */
+ #define PANEL_ENTER     (C350_U16(0x0CD484A0) & 0x0100u)
+@@ -72,9 +73,9 @@ enum { MOUNTED, OFF, SWITCHING, LIST, MOUNTING, DETACHING, EXITING, SWITCH_VIA_H
+ #define find_drive          C350_FN(0x0C01D63E, void *, (int letter))
+ #define lun_get             C350_FN(0x0C01C9BA, void *, (int idx))
+ #define ini_disk_sect       C350_FN(0x0C08EEF2, int, (u8 *vol, int letter, void *drv, u32 arg, int removable, int sector_size))
+-#define ini_cache           C350_FN(0x0C08A590, int, (u8 *vol, void *cache, u32 size))
++#define ini_cache           C350_FN(0x0C08A574, int, (u8 *vol, void *cache, u32 size))
+ #define ini_blk_cache_dir   C350_FN(0x0C08A7A0, int, (u8 *vol, void *buf, u32 size, int n, void *sect))
+-#define refresh_cache       C350_FN(0x0C08AAF4, int, (u8 *vol))
++#define refresh_cache       C350_FN(0x0C08ABF4, int, (u8 *vol))
+ #define set_partition       C350_FN(0x0C08E0EE, void, (u8 *vol, int idx))
+ #define ct_mount_disk       C350_FN(0x0C08F1BC, int, (u8 *vol))
+ #define drive_register      C350_FN(0x0C0F88D4, void, (int letter, int type, int a, int b))
+@@ -1198,7 +1199,7 @@ void *usbb_link_poll(int idx)
+             usbb_link_status = LIST;
+         break;
+     case MOUNTING:
+-        if (!C350_U32(0x0CDC2B20) && host_ready && !want_exit && !lost_host) {
++        if (!DISC_MOUNTED && host_ready && !want_exit && !lost_host) {
+             usbb_link_mount_error = mount();
+             if (!usbb_link_mount_error) {
+                 usbb_link_status = MOUNTED;
+@@ -1269,6 +1270,9 @@ void usbb_link_enter_source(void)
+ 
+ u32 usbb_link_display(u32 mode, int arg);
+ 
++/* Stock code writes its own text (NO DISC) over the drive list. */
++static u32 redraw_at;
++
+ int c350_usbb_link_keys_ui(void)
+ {
+     u16 src = PANEL_SOURCES;
+@@ -1301,7 +1305,7 @@ int c350_usbb_link_keys_ui(void)
+         if (usbb_link_drives && !want_exit && !lost_host) {
+             int next = (int)cursor + (s16)(ROTARY - rotary_prev);
+             cursor = next < 0 ? 0u : (unsigned)next >= usbb_link_drives ? usbb_link_drives - 1 : (unsigned)next;
+-            if (enter_edge && !C350_U32(0x0CDC2B20)) {
++            if (enter_edge && !DISC_MOUNTED) {
+                 usbb_link_drive = drive_lists[drive_bank][cursor].source;
+                 usbb_link_mount_error = 0;
+                 usbb_link_status = MOUNTING;
+@@ -1310,6 +1314,11 @@ int c350_usbb_link_keys_ui(void)
+         irq_restore(sr);
+         rotary_prev = ROTARY;
+     }
++    if (usbb_link_status != OFF && usbb_link_status != MOUNTED &&
++        (s32)(C350_TICK_MS - redraw_at) >= 0) {
++        redraw_at = C350_TICK_MS + 250;
++        usbb_link_display(3, 2);
++    }
+     return 0;
+ }
+ 
+diff --git a/tests/test_cdj350_tempo_wide.py b/tests/test_cdj350_tempo_wide.py
+new file mode 100644
+index 0000000..3c8ee21
+--- /dev/null
++++ b/tests/test_cdj350_tempo_wide.py
+@@ -0,0 +1,44 @@
++# SPDX-License-Identifier: GPL-2.0-or-later
++"""tempo_wide on the CDJ-350 MAIN 1.14: every WIDE edit is switched on and lands
++on its instruction.
++
++Live (QEMU, by hand): at WIDE -50% a USB track plays at half speed.
++"""
++import struct
++import sys
++from pathlib import Path
++
++import pytest
++
++ROOT = Path(__file__).resolve().parent.parent
++from emu import EMU  # noqa: E402
++sys.path.insert(0, str(ROOT / "mods"))
++
++import modelfw  # noqa: E402
++import patch_main  # noqa: E402
++
++MAIN = EMU / "extract" / "cdj350" / "main_unpacked.bin"
++BASE = 0x0C000000
++# (address, stock instruction, patched instruction)
++EDITS = [
++    (0x0C0C6492, 0x8B0D, 0xA00D),      # bf -> bra, overflow-safe multiplier (fallback path)
++    (0x0C0C65F6, 0x8935, 0x0009),      # bt -> nop, the same (ramp path)
++]
++
++
++def test_mod_conf_switches_on_every_cdj350_patch():
++    conf = dict(line.split("=", 1) for line in (ROOT / "mods/tempo_wide/mod.conf").read_text(encoding="utf-8").splitlines()
++                if "=" in line and not line.startswith("#"))
++    on = conf.get("MOD_ENV_CDJ350", conf["MOD_ENV"]).split("+")
++    assert {"CDJ_MAIN_" + name.upper() for name in modelfw.mod_patch("tempo_wide", "cdj350").MODS} == set(on)
++
++
++@pytest.mark.skipif(not MAIN.is_file(), reason="extract/cdj350/main_unpacked.bin is not present (needs CDJ_EMULATOR)")
++def test_both_pitch_paths_use_the_overflow_safe_multiplier():
++    stock, report = MAIN.read_bytes(), {}
++    image = patch_main.patch(stock, ["tempowide", "tempowidemath1", "tempowidemath2"], "cdj350", report)
++    assert {r[0] for r in report.values()} == {"applied"}
++    for address, old, new in EDITS:
++        at = address - BASE
++        assert struct.unpack_from(">H", stock, at)[0] == old, hex(address)
++        assert struct.unpack_from(">H", image, at)[0] == new, hex(address)
+-- 
+2.43.0
+

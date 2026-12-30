@@ -8,6 +8,7 @@ The firmware is Pioneer's 1.14 plus mods. The mods come from two public projects
 | `audio/in-time/` | the next version of `bass_apart`, and a patch on quant_loops and beat_jump. New builds start from this one |
 | `library/list-view/` | our track lists, a patch on the browse, beat_jump and info_order mods |
 | `library/cue-points/` | our rekordbox cues, a complete mod in `mods/cue_points/` plus a small patch on shared code |
+| `upstream-fixes/` | two fixes for the public CDJ-350 mods themselves, as a patch; our builds already have them |
 | `mods/<build>/` | mods taken over for that build, to edit as whole files |
 | `make_firmware.py` | makes a firmware file from a build's recipe |
 
