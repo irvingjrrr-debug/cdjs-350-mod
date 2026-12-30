@@ -1,0 +1,3 @@
+# How src/make_firmware.py makes this file. See builds/AGENTS.md.
+base stock
+guard

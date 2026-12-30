@@ -1,0 +1,12 @@
+list    Big          ]     M320 a      
+load    Big          ]     M320 a      
+@14217   1000 ms mt           state 3 ahead 12.9 s speed 1.000  {}
+@14620   1403 ms range:1      state 3 ahead 12.5 s speed 1.000  {}
+@16121   2904 ms fader:0      state 3 ahead 14.9 s speed 1.160  {}
+@24124  10907 ms idle:8       state 3 ahead 13.6 s speed 1.160  {}
+@25427  12210 ms list         state 3 ahead 12.1 s speed 1.160  {}
+@27442  14225 ms scroll       state 3 ahead 13.7 s speed 1.160  {}
+@28745  15528 ms list         state 3 ahead 12.2 s speed 1.160  {}
+text    M320 a       ]    make_test_st 
+sound 15.8 s, gaps of 20+ equal samples: 0 []
+exit 0

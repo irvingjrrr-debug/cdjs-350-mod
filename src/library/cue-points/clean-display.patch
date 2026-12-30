@@ -1,0 +1,41 @@
+diff -ru a/mods/cue_points/cdj350/payload/cue_points.c b/mods/cue_points/cdj350/payload/cue_points.c
+--- a/mods/cue_points/cdj350/payload/cue_points.c	2026-12-26 11:02:51.791230619 +0000
++++ b/mods/cue_points/cdj350/payload/cue_points.c	2026-12-26 11:02:51.793125743 +0000
+@@ -91,6 +91,11 @@
+ #define CP_TEXT_MODE        C350_U8(0x0C9B816F)
+ #define CP_TEXT_ROW1        ((volatile u8 *)0x0C9B87F3)
+ #define CP_TEXT_ROW2        ((volatile u8 *)0x0C9B88F3)
++/* What stock remembers about a long title that scrolls: pauses, counters, places
++ * in both rows, which row is long, which has finished, which one moves now. */
++#define CP_SCROLL           ((volatile u8 *)0x0C9B8AD0)
++#define CP_SCROLL_LEN       17u
++#define CP_SCROLL_DONE      12u                  /* [2]: row finished, so it stands still */
+ 
+ #define CP_BLK(ms)          (((ms) * 21u + 20u) / 40u)   /* ms -> blocks of 1/525 s, as beat_jump */
+ 
+@@ -1024,6 +1029,7 @@
+  * list is open it goes out with the list's rows. */
+ int c350_cue_points_text(void)
+ {
++    u8 scroll[CP_SCROLL_LEN];
+     u32 k;
+ 
+     if (!cp_open)
+@@ -1032,8 +1038,17 @@
+         CP_TEXT_ROW1[k] = (u8)cp_row1[k];
+         CP_TEXT_ROW2[k] = (u8)cp_row2[k];
+     }
++    /* Stock would go on scrolling with the title's place in our rows, so they go
++     * out with a scroller at rest, and the title gets its own back. */
++    for (k = 0; k < CP_SCROLL_LEN; k++) {
++        scroll[k] = CP_SCROLL[k];
++        CP_SCROLL[k] = 0;
++    }
++    CP_SCROLL[CP_SCROLL_DONE] = CP_SCROLL[CP_SCROLL_DONE + 1u] = 1;
+     CP_TEXT_MODE = 3;
+     CP_TEXT_COPY(3, 2);
++    for (k = 0; k < CP_SCROLL_LEN; k++)
++        CP_SCROLL[k] = scroll[k];
+     return 1;
+ }
+ 

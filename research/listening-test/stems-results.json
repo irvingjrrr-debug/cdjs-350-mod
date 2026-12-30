@@ -1,0 +1,136 @@
+{
+  "abba": {
+    "4": {
+      "seconds": 153.8,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.13,
+      "device": "cpu",
+      "vocals_db": -20.8,
+      "instrumental_db": -18.6
+    },
+    "8": {
+      "seconds": 275.1,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.07,
+      "device": "cpu",
+      "vocals_db": -20.8,
+      "instrumental_db": -18.6
+    },
+    "16": {
+      "seconds": 225.3,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.09,
+      "device": "cpu",
+      "vocals_db": -20.8,
+      "instrumental_db": -18.6
+    }
+  },
+  "arthur-russell": {
+    "4": {
+      "seconds": 164.7,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.12,
+      "device": "cpu",
+      "vocals_db": -18.2,
+      "instrumental_db": -15.0
+    },
+    "8": {
+      "seconds": 220.6,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.09,
+      "device": "cpu",
+      "vocals_db": -18.2,
+      "instrumental_db": -15.0
+    },
+    "16": {
+      "seconds": 241.7,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.08,
+      "device": "cpu",
+      "vocals_db": -18.2,
+      "instrumental_db": -15.0
+    }
+  },
+  "bowie-fame": {
+    "4": {
+      "seconds": 166.3,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.12,
+      "device": "cpu",
+      "vocals_db": -19.4,
+      "instrumental_db": -20.3
+    },
+    "8": {
+      "seconds": 158.7,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.13,
+      "device": "cpu",
+      "vocals_db": -19.4,
+      "instrumental_db": -20.3
+    }
+  },
+  "bowie-lets-dance": {
+    "4": {
+      "seconds": 213.9,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.09,
+      "device": "cpu",
+      "vocals_db": -21.1,
+      "instrumental_db": -18.2
+    },
+    "8": {
+      "seconds": 142.1,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.14,
+      "device": "cpu",
+      "vocals_db": -21.1,
+      "instrumental_db": -18.2
+    }
+  },
+  "crazy-gang": {
+    "4": {
+      "seconds": 233.3,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.09,
+      "device": "cpu",
+      "vocals_db": -23.2,
+      "instrumental_db": -15.2,
+      "difference_from_16_db": -19.4
+    },
+    "8": {
+      "seconds": 130.3,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.15,
+      "device": "cpu",
+      "vocals_db": -23.1,
+      "instrumental_db": -15.2,
+      "difference_from_16_db": -27.6
+    },
+    "16": {
+      "seconds": 238.1,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.08,
+      "device": "cpu",
+      "vocals_db": -23.0,
+      "instrumental_db": -15.2
+    }
+  },
+  "erika-de-casier": {
+    "4": {
+      "seconds": 213.6,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.09,
+      "device": "cpu",
+      "vocals_db": -15.7,
+      "instrumental_db": -11.2
+    },
+    "8": {
+      "seconds": 124.4,
+      "audio_seconds": 20.0,
+      "times_real_time": 0.16,
+      "device": "cpu",
+      "vocals_db": -15.7,
+      "instrumental_db": -11.2
+    }
+  }
+}

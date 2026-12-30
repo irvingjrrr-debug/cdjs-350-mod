@@ -1,0 +1,163 @@
+diff -ru a/mods/beat_jump/cdj350/payload/beat_jump.c b/mods/beat_jump/cdj350/payload/beat_jump.c
+--- a/mods/beat_jump/cdj350/payload/beat_jump.c	2026-12-29 16:51:00.967819756 +0000
++++ b/mods/beat_jump/cdj350/payload/beat_jump.c	2026-12-29 16:51:01.002090391 +0000
+@@ -339,11 +339,14 @@
+ 
+ #define BJ_RAW_W9           C350_U16(0x0CD484A6)  /* 0x0200=BACK */
+ #define BJ_W9_BACK          0x0200u
++#define BJ_W9_TIME          0x0100u
++#define BJ_K2_TIME          (1u << 13)
+ 
+ static u16 bj_prev_w7;
+ static u16 bj_prev_w8;
+ static u16 bj_prev_w9;
+ static u8 bj_back_used;         /* the same for BACK */
++static u8 bj_time_used;         /* the same for TIME MODE */
+ static u8 bj_display_used;      /* DISPLAY went to a combo: hide it until it is released */
+ 
+ /* browse.c: the next list order; returns the message to show, 0 if none. */
+@@ -355,6 +358,10 @@
+ const char *c350_browse_message(void) __attribute__((weak, noinline));
+ const char *c350_browse_message(void) { return 0; }
+ 
++/* wave_view.c: the next view of the text rows. */
++const char *c350_wave_next_view(void) __attribute__((weak, noinline));
++const char *c350_wave_next_view(void) { return 0; }
++
+ int c350_beat_jump_keys(void)
+ {
+     u16 w7 = BJ_RAW_W7, w8 = BJ_RAW_W8;
+@@ -385,6 +392,12 @@
+         else
+             bj_back_used = 0;
+     }
++    if (bj_time_used) {
++        if (w9 & BJ_W9_TIME)
++            C350_KEY_K2 = (u16)(C350_KEY_K2 & ~BJ_K2_TIME);
++        else
++            bj_time_used = 0;
++    }
+     late = c350_browse_message();
+     if (late)
+         c350_ui_flash(late);
+@@ -422,6 +435,15 @@
+                 C350_KEY_K1 = (u16)(C350_KEY_K1 & ~C350_K1_BACK);
+                 c350_ui_flash(msg);
+             }
++        } else if ((w9 & BJ_W9_TIME) && !(p9 & BJ_W9_TIME)) {
++            const char *msg = c350_wave_next_view();
++
++            if (msg) {
++                bj_shift_used = 1u;
++                bj_time_used = 1u;
++                C350_KEY_K2 = (u16)(C350_KEY_K2 & ~BJ_K2_TIME);
++                c350_ui_flash(msg);
++            }
+         } else if ((w8 & 0x1000u) && !(p8 & 0x1000u)) {
+             bj_shift_used = 1u;
+             bj_do(1);
+diff -ru a/mods/cue_points/cdj350/payload/cue_points.c b/mods/cue_points/cdj350/payload/cue_points.c
+--- a/mods/cue_points/cdj350/payload/cue_points.c	2026-12-29 16:51:00.972413678 +0000
++++ b/mods/cue_points/cdj350/payload/cue_points.c	2026-12-29 16:55:45.811473315 +0000
+@@ -128,7 +128,13 @@
+ volatile u32 cue_points_ready;           /* bit i = cue i can be reached at once */
+ 
+ /* ---- Reading the analysis files: one file call per pass ---- */
+-enum { RD_IDLE, RD_OPEN, RD_HEAD, RD_TAG, RD_SKIP, RD_LIST, RD_BODY, RD_NEXT };
++enum { RD_IDLE, RD_OPEN, RD_HEAD, RD_TAG, RD_SKIP, RD_LIST, RD_BODY, RD_NEXT, RD_PHRASES };
++
++/* wave_view.c: another track, and its phrase analysis (tag PSSI) */
++void c350_wave_track(void) __attribute__((weak, noinline));
++void c350_wave_track(void) {}
++void c350_wave_tag(u8 *p, u32 len) __attribute__((weak, noinline));
++void c350_wave_tag(u8 *p, u32 len) { (void)p; (void)len; }
+ 
+ #define CP_BUF              2048u
+ #define CP_TAGS             64u
+@@ -309,9 +315,18 @@
+         if (cp_buf[1] == 'C' && cp_buf[2] == 'O' && (cp_rd_two || cp_buf[3] == 'B') &&
+             cp_left > (cp_rd_two ? 8u : 12u))
+             cp_rd = RD_LIST;
++        else if (cp_buf[1] == 'S' && cp_buf[2] == 'S' && cp_buf[3] == 'I' && cp_left && cp_left <= CP_BUF)
++            cp_rd = RD_PHRASES;
+         else
+             cp_rd = RD_SKIP;
+         return;
++    case RD_PHRASES:
++        cp_rd = RD_NEXT;
++        if (CP_FILE_READ(cp_buf, 1, cp_left, cp_file) != (s32)cp_left)
++            return;
++        c350_wave_tag(cp_buf, cp_left);
++        cp_rd = RD_TAG;
++        return;
+     case RD_LIST:
+         k = cp_rd_two ? 8u : 12u;           /* the rest of the tag's own header */
+         cp_rd = RD_NEXT;
+@@ -1003,6 +1018,7 @@
+     if (key != cp_key) {
+         cp_close();
+         cp_forget();
++        c350_wave_track();
+         cp_rd = RD_IDLE;
+         cp_key = key;
+         if (key)
+@@ -1158,6 +1174,16 @@
+     return 1;
+ }
+ 
++int c350_cue_points_open(void)
++{
++    return cp_open;
++}
++
++const char *c350_cue_points_row(u32 row)
++{
++    return row ? cp_row2 : cp_row1;
++}
++
+ static void cp_show(void)
+ {
+     u32 now = C350_TICK_MS;
+diff -ru a/mods/payload/common/c350_ui.c b/mods/payload/common/c350_ui.c
+--- a/mods/payload/common/c350_ui.c	2026-12-29 16:51:00.968393662 +0000
++++ b/mods/payload/common/c350_ui.c	2026-12-29 16:55:45.810762579 +0000
+@@ -271,6 +271,15 @@
+     ui_flash_last = 0;
+ }
+ 
++const char *c350_ui_flash_text(void)
++{
++    /* as ui_flash_tick: not over a "USB L..." title of usbb_link */
++    if (UI_UTIL_LEVEL > 1u || (UI_TEXT_ROW1[0] == 'U' && UI_TEXT_ROW1[1] == 'S' &&
++                               UI_TEXT_ROW1[2] == 'B' && UI_TEXT_ROW1[3] == 'L'))
++        return 0;
++    return ui_flash_msg;
++}
++
+ static void ui_text_pad(volatile u8 *row, const char *t)
+ {
+     u32 k = 0;
+@@ -339,6 +348,10 @@
+ /* cue_points: 1 = the list of cues is open and has been sent instead. */
+ int c350_cue_points_text(void) __attribute__((weak, noinline));
+ int c350_cue_points_text(void) { return 0; }
++int c350_cue_points_open(void) __attribute__((weak, noinline));
++int c350_cue_points_open(void) { return 0; }
++const char *c350_cue_points_row(u32 row) __attribute__((weak, noinline));
++const char *c350_cue_points_row(u32 row) { (void)row; return ""; }
+ 
+ /* Stock 0x0C0679CC(mode, rows), for the display code. */
+ u32 c350_ui_text(u32 mode, int rows)
+diff -ru a/mods/payload/include/c350_ui.h b/mods/payload/include/c350_ui.h
+--- a/mods/payload/include/c350_ui.h	2026-12-29 16:51:00.968780550 +0000
++++ b/mods/payload/include/c350_ui.h	2026-12-29 16:55:45.810087598 +0000
+@@ -80,6 +80,9 @@
+ /* ---- Shared key filter chain (pool 0x0C0C84A8 -> 0x0C0DC9B4) & FL flash ---- */
+ int c350_ui_keys(void);
+ void c350_ui_flash(const char *msg);
++const char *c350_ui_flash_text(void);            /* such a message while it is on the display, else 0 */
++int c350_cue_points_open(void);                  /* 1 = the list of cues is on the display */
++const char *c350_cue_points_row(u32 row);        /* ... and its rows */
+ u32 c350_ui_text(u32 mode, int rows);            /* pools of 0x0C0679CC */
+ 
+ #endif /* C350_UI_H */

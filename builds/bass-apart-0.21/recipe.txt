@@ -1,0 +1,5 @@
+# How src/make_firmware.py makes this file. See builds/AGENTS.md.
+base experimental
+patch builds/experimental-0.17/mod-changes.patch
+patch src/audio/bass-apart/quant_loops.patch
+mod src/audio/bass-apart/mods/bass_apart

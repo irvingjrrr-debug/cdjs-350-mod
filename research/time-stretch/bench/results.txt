@@ -1,0 +1,28 @@
+sanity out frames=308700 fed=308952 last reply=c80000 c80000 pc=0001f2
+MT off 1.06 peak 466.3333333333333
+chord 1.0 stock 68.4 dB pk 440.0 wsola 69.0 dB pk 440.0 rubber 68.8 dB pk 220.0 
+chord 1.03 stock 8.8 dB pk 329.7 wsola -3.8 dB pk 226.7 rubber 61.7 dB pk 440.0 
+chord 1.06 stock 9.3 dB pk 439.3 wsola 27.1 dB pk 220.0 rubber 35.0 dB pk 440.0 out frames=308700 fed=327432 last reply=887ae1 887ae1 pc=000c4d
+chord 0.94 stock 9.2 dB pk 440.7 wsola 27.2 dB pk 220.0 rubber 31.1 dB pk 440.0 
+chord 1.1 stock 4.8 dB pk 438.7 wsola 16.9 dB pk 329.3 rubber 37.5 dB pk 440.0 
+bass 1.0 stock 82.9 dB pk 55.0 wsola 133.8 dB pk 55.0 rubber 84.6 dB pk 55.0 
+bass 1.03 stock 8.2 dB pk 54.3 wsola 40.5 dB pk 56.7 rubber 32.5 dB pk 55.0 
+bass 1.06 stock 11.7 dB pk 54.3 wsola 43.2 dB pk 55.0 rubber 13.6 dB pk 54.7 out frames=308700 fed=327432 last reply=887ae1 887ae1 pc=000200
+bass 0.94 stock 11.6 dB pk 55.7 wsola 43.1 dB pk 55.0 rubber 68.4 dB pk 55.0 
+bass 1.1 stock 16.0 dB pk 55.3 wsola 29.6 dB pk 55.0 rubber 12.7 dB pk 55.3 
+click 1.0 stock count 12 expected 12.0 gaps ms [250. 250. 250. 250. 250. 250. 250. 250. 250. 250. 250.]
+click 1.0 wsola count 12 expected 12.0 gaps ms [250. 250. 250. 250. 250. 250. 250. 250. 250. 250. 250.]
+click 1.0 rubber count 12 expected 12.0 gaps ms [250. 250. 250. 250. 250. 250. 250. 250. 250. 250. 250.]
+click 1.03 stock count 12 expected 12.4 gaps ms [250.  237.6 250.  237.6 237.6 250.  237.6 250.  237.6 237.6 250. ]
+click 1.03 wsola count 12 expected 12.4 gaps ms [242.7 242.7 242.6 242.7 242.7 242.7 242.7 242.7 242.7 243.1 242.7]
+click 1.03 rubber count 12 expected 12.4 gaps ms [242.7 242.7 242.7 242.7 242.8 242.5 242.8 242.7 242.8 242.6 242.9]
+click 1.06 stock count 11 expected 12.7 gaps ms [234.4 234.4 234.4 234.4 234.4 234.4 234.4 234.4 484.4 234.4]
+click 1.06 wsola count 13 expected 12.7 gaps ms [236.2 235.3 236.1 236.2 235.3 236.1 236.2 235.3 236.1 236.2 235.7 235.6]
+click 1.06 rubber count 13 expected 12.7 gaps ms [235.9 235.9 235.  236.8 235.9 235.6 235.9 235.9 235.9 235.9 235.9 235.7]
+click 0.94 stock count 14 expected 11.3 gaps ms [265.6 265.6 265.6 265.6 265.6 265.6 265.6  15.6 250.   15.6 250.   15.6
+ 265.6]
+click 0.94 wsola count 11 expected 11.3 gaps ms [266.  265.3 266.  266.  266.  266.  266.  266.  266.  266. ]
+click 0.94 rubber count 11 expected 11.3 gaps ms [265.8 266.2 265.7 266.2 265.7 266.1 265.9 266.2 265.6 265.5]
+click 1.1 stock count 11 expected 13.2 gaps ms [440.5 230.2 230.2 230.2 230.2 230.2 440.5 230.2 230.2 230.2]
+click 1.1 wsola count 13 expected 13.2 gaps ms [226.7 227.4 227.4 226.7 228.  226.7 228.  226.7 227.  227.8 226.7 228. ]
+click 1.1 rubber count 13 expected 13.2 gaps ms [227.3 226.7 227.3 228.  227.3 226.8 227.3 227.3 227.3 227.2 227.3 227.4]

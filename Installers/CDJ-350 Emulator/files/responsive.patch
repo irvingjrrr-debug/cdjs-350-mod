@@ -1,0 +1,549 @@
+diff --git a/app/controls.py b/app/controls.py
+index 3ddeb42..a8cc025 100644
+--- a/app/controls.py
++++ b/app/controls.py
+@@ -252,6 +252,9 @@ class WordSlider:
+ 
+     DETENT = 0.015
+     CENTRE = 0x8000
++    # The CDJ-350's panel adds up to 4 to the word, as an ADC's noise does, and
++    # a word that wraps to 0 reads as the other end of the slider.
++    MAX = 0xFFFB
+ 
+     def __init__(self, send, off, invert=False):
+         self.send = send
+@@ -266,7 +269,7 @@ class WordSlider:
+             pos = 0.5
+         self.pos = pos
+         eff = 1.0 - pos if self.invert else pos
+-        word = round(eff * 0xFFFF)
++        word = min(round(eff * 0xFFFF), self.MAX)
+         if word == self.sent:
+             return
+         if self.sent is None:
+diff --git a/app/face_view.py b/app/face_view.py
+index 1d857b5..810450f 100644
+--- a/app/face_view.py
++++ b/app/face_view.py
+@@ -105,7 +105,11 @@ class FaceDeckView:
+     def rescale(self, scale, ratio):
+         self.scale, self.ratio = scale, ratio
+         self.art = make_face_art(self.px, self.face, f"DECK {self.number}")
+-        self.body = gfx.surface(self.art.body())
++        # 32 bits a pixel, as the window has: every blit onto it is then a copy.
++        self.body = gfx.surface(self.art.body(), pygame.Surface((1, 1), depth=32))
++        self.jogs = {}                  # phase -> the jog and its centre on the body, opaque
++        self.jog_stale = False
++        self.cap = gfx.surface(self.art.slider_cap()) if self.slider else None
+         self.surf = self.body.copy()
+         x0, y0, x1, y1 = [round(v * self.px) for v in self.face.lcd]
+         self.lcd_size = (x1 - x0, y1 - y0)
+@@ -142,12 +146,23 @@ class FaceDeckView:
+         self.dirty.append(pygame.Rect(pos, img.size))
+ 
+     def _draw_jog(self):
+-        img, pos = self.art.jog_sprite(self.jog.angle % self.art.JOG_PHASES)
+-        self.jog_layer = (gfx.surface(img), pos)
+-        self.dirty.append(pygame.Rect(pos, self.jog_layer[0].get_size()))
++        phase = int(self.jog.angle % self.art.JOG_PHASES)
++        if phase not in self.jogs:
++            self.jogs[phase] = self._jog_layer(phase)
++        self.jog_layer = self.jogs[phase]
++        self.dirty.append(pygame.Rect(self.jog_layer[1], self.jog_layer[0].get_size()))
+         if getattr(self.art, "CENTRE_PHASES", 1) > 1:
+             self._draw_centre()
+ 
++    def _jog_layer(self, phase):
++        """The jog on the body, opaque: blending it again for every mouse move
++        is what a redraw's time goes on. A new phase costs that once."""
++        img, pos = self.art.jog_sprite(phase)
++        rect = pygame.Rect(pos, img.size).clip(self.body.get_rect())
++        layer = self.body.subsurface(rect).copy()
++        layer.blit(gfx.surface(img), (pos[0] - rect.x, pos[1] - rect.y))
++        return layer, rect.topleft
++
+     def _draw_jog_ring(self):
+         if self.jog_ring and any(self.jog_ring):
+             img, pos = self.art.jog_ring_sprite(self.jog_ring)
+@@ -163,9 +178,8 @@ class FaceDeckView:
+         if not self.slider:
+             self.cap_layer = None
+             return
+-        sprite = gfx.surface(self.art.slider_cap())
+-        self.cap_layer = (sprite, self.art.cap_pos(self.slider.pos))
+-        self.dirty.append(pygame.Rect(self.cap_layer[1], sprite.get_size()))
++        self.cap_layer = (self.cap, self.art.cap_pos(self.slider.pos))
++        self.dirty.append(pygame.Rect(self.cap_layer[1], self.cap.get_size()))
+ 
+     def _move_cap(self, y):
+         top, bottom = self.face.slider[1:3]
+@@ -244,10 +258,18 @@ class FaceDeckView:
+         s.set_clip(None)
+ 
+     def compose(self):
++        if self.jog_stale:
++            self.jog_stale = False
++            self._draw_jog()
+         bounds = self.surf.get_rect()
+-        rects = [r.clip(bounds) for r in self.dirty]
++        rects = []
++        for r in self.dirty:            # several moves of one control are one redraw
++            r = r.clip(bounds)
++            while (hit := r.collidelist(rects)) >= 0:
++                r = r.union(rects.pop(hit))
++            if r.w and r.h:
++                rects.append(r)
+         self.dirty = []
+-        rects = [r for r in rects if r.w and r.h]
+         for r in rects:
+             self._redraw(r)
+         return rects
+@@ -283,7 +305,9 @@ class FaceDeckView:
+         frame = self.screen.take_frame()
+         if frame is None:
+             if self.warm:
+-                self.art.jog_sprite(self.warm.pop(0))
++                phase = self.warm.pop(0)
++                if phase not in self.jogs:
++                    self.jogs[phase] = self._jog_layer(phase)
+             return
+         shown = frame.get("face")
+         if shown is not None and shown.size == self.lcd_size:
+@@ -388,7 +412,7 @@ class FaceDeckView:
+             angle = _angle(x, y, self.face.jog)
+             self.jog.turn(_turned(angle, self.grab_jog), time.monotonic())
+             self.grab_jog = angle
+-            self._draw_jog()
++            self.jog_stale = True
+             return
+         if self.turning is None:
+             return
+@@ -423,7 +447,7 @@ class FaceDeckView:
+             self._set_vinyl_speed(self.vinyl_speed + sign * VINYL_WHEEL_STEP)
+         elif self._in_jog(x, y):
+             self.jog.nudge(4.0 * sign, time.monotonic())
+-            self._draw_jog()
++            self.jog_stale = True
+         else:
+             self._turn_select(-sign)
+ 
+diff --git a/hw/cdj/boards/cdj850/xc/cdj350_display.h b/hw/cdj/boards/cdj850/xc/cdj350_display.h
+index 4daaab1..e9848c9 100644
+--- a/hw/cdj/boards/cdj850/xc/cdj350_display.h
++++ b/hw/cdj/boards/cdj850/xc/cdj350_display.h
+@@ -10,8 +10,59 @@
+ typedef struct Cdj350Display {
+     char rows[2][17];
+     uint8_t segments[6][6];
++    /* The dots of both text rows, as MAIN sends them: 13 cells of 5 x 7. */
++    uint8_t dots[2][13][5];
++    bool has_dots;
+ } Cdj350Display;
+ 
++/*
++ * Every indicator page also carries the dots of four or five text cells, five
++ * bytes each: 35 bits from the lowest up, row by row from the bottom, each row
++ * from right to left. MAIN draws them with its own font (0x0C13EB3A, 6 bytes per
++ * character) from the text of slot 7 and packs them at 0x0C069058.
++ * Position: 0..31 within the page, headers at 0 and 16.
++ */
++static inline bool cdj350_dots_feed(Cdj350Display *s, unsigned page,
++                                    const uint8_t tx[][PANEL_FRAME_LEN])
++{
++    /* {row, column, first byte}; odd pages: two and a half cells per row */
++    static const uint8_t odd[5][3] = {
++        {0, 0, 1}, {1, 0, 6}, {0, 1, 11}, {1, 1, 17}, {0, 2, 22}
++    };
++    static const uint8_t even[5][3] = {
++        {1, 2, 1}, {0, 3, 6}, {1, 3, 11}, {0, 4, 17}, {1, 4, 22}
++    };
++    static const uint8_t late[4][3] = {
++        {0, 0, 1}, {1, 0, 6}, {0, 1, 11}, {1, 1, 17}
++    };
++    const uint8_t (*cells)[3] = page == 1 ? odd : page == 2 ? even : late;
++    unsigned n = page <= 2 ? 5 : 4, first = page <= 2 ? 0 : 5 + (page - 3) * 2;
++    bool changed = !s->has_dots;
++
++    for (unsigned i = 0; i < n; i++) {
++        uint8_t *dots = s->dots[cells[i][0]][first + cells[i][1]];
++
++        for (unsigned k = 0; k < 5; k++) {
++            unsigned at = cells[i][2] + k;
++            uint8_t v = tx[at / PANEL_FRAME_LEN][at % PANEL_FRAME_LEN];
++
++            changed |= dots[k] != v;
++            dots[k] = v;
++        }
++    }
++    s->has_dots = true;
++    return changed;
++}
++
++/* One dot: y from the top, x from the left. */
++static inline bool cdj350_dot(const Cdj350Display *s, unsigned row,
++                              unsigned col, unsigned y, unsigned x)
++{
++    unsigned bit = (6 - y) * 5 + 4 - x;
++
++    return s->dots[row][col][bit / 8] >> (bit % 8) & 1;
++}
++
+ /* Return the indicator page number, or zero for a non-indicator pair. */
+ static inline unsigned cdj350_display_page(const uint8_t tx[][PANEL_FRAME_LEN])
+ {
+@@ -48,11 +99,16 @@ static inline bool cdj350_display_feed(Cdj350Display *s,
+         /* The decoded segment groups are in frame 2 bytes 6..11. */
+         uint8_t *segments = s->segments[page - 1];
+         const uint8_t *payload = &tx[1][6];
++        /* On pages 1 and 2 the first five of these bytes are dots. */
++        bool changed;
+ 
+-        if (!cdj350_indicator_valid(tx) ||
+-            !memcmp(segments, payload, sizeof(s->segments[0]))) {
++        if (!cdj350_indicator_valid(tx)) {
+             return false;
+         }
++        changed = cdj350_dots_feed(s, page, tx);
++        if (!memcmp(segments, payload, sizeof(s->segments[0]))) {
++            return changed;
++        }
+         memcpy(segments, payload, sizeof(s->segments[0]));
+         return true;
+     }
+diff --git a/hw/cdj/boards/cdj850/xc/cdj350_vfd_render.h b/hw/cdj/boards/cdj850/xc/cdj350_vfd_render.h
+index 412e0e0..6205cc3 100644
+--- a/hw/cdj/boards/cdj850/xc/cdj350_vfd_render.h
++++ b/hw/cdj/boards/cdj850/xc/cdj350_vfd_render.h
+@@ -32,22 +32,16 @@ static inline uint32_t cdj350_fl_light(bool on)
+     return on ? CDJ350_FL_WHITE : CDJ350_FL_OFF;
+ }
+ 
+-static inline void cdj350_fl_text(FlCanvas *canvas, const char rows[2][17])
++/* The dots MAIN sends, not a font of our own: mods can draw in them. */
++static inline void cdj350_fl_text(FlCanvas *canvas, const Cdj350Display *s)
+ {
+     for (unsigned r = 0; r < 2; r++) {
+-        for (unsigned col = 0; col < 16; col++) {
+-            unsigned char ch = rows[r][col] ? rows[r][col] : ' ';
+-
+-            for (int y = 0; y < 7; y++) {
+-                uint8_t bits = fl_glyph(ch, y);
+-                if (ch == '<' || ch == '>') {
+-                    int bit = y < 4 ? y : 6 - y;
+-                    bits = 1u << (ch == '>' ? 4 - bit : bit);
+-                }
+-                for (int x = 0; x < 5; x++) {
++        for (unsigned col = 0; col < 13; col++) {
++            for (unsigned y = 0; y < 7; y++) {
++                for (unsigned x = 0; x < 5; x++) {
+                     fl_rect(canvas, 213 + col * 45 + x * 7,
+                             222 + r * 65 + y * 7, 5, 5,
+-                            cdj350_fl_light(bits & (16u >> x)));
++                            cdj350_fl_light(cdj350_dot(s, r, col, y, x)));
+                 }
+             }
+         }
+@@ -165,7 +159,7 @@ static inline void cdj350_fl_render(FlCanvas *canvas, const Cdj350Display *s)
+ 
+     cdj350_fl_playing(canvas, status);
+     cdj350_fl_tempo(canvas, tempo, bpm, status[1]);
+-    cdj350_fl_text(canvas, s->rows);
++    cdj350_fl_text(canvas, s);
+ }
+ 
+ #endif
+diff --git a/hw/cdj/boards/cdj850/xc/panel_peer.c b/hw/cdj/boards/cdj850/xc/panel_peer.c
+index 429d396..8c8f3de 100644
+--- a/hw/cdj/boards/cdj850/xc/panel_peer.c
++++ b/hw/cdj/boards/cdj850/xc/panel_peer.c
+@@ -258,8 +258,10 @@ void cdj850_panel_peer_set_model(CdjPanelModel model)
+  * tempo slider and centre ADC low bytes, on bits 0x0C only: room for a real
+  * ADC's noise, which is what keeps events coming on the unit. Adding 4 to
+  * both words every other few transactions does that without moving the
+- * slider against its centre. CDJ350_PANEL_NOISE=0 turns it off; =<n> steps
+- * every n transactions (default 3).
++ * slider against its centre. A slider at the end of its travel is held just
++ * below 0xFFFF, as an ADC saturates: wrapped to 0 it would read as the other
++ * end. CDJ350_PANEL_NOISE=0 turns it off; =<n> steps every n transactions
++ * (default 3).
+  */
+ static void cdj350_panel_adc_noise(uint8_t f[PANEL_FRAME_LEN])
+ {
+@@ -271,9 +273,10 @@ static void cdj350_panel_adc_noise(uint8_t f[PANEL_FRAME_LEN])
+ 
+         every = e ? (int)strtol(e, NULL, 0) : 3;
+     }
+-    if (every > 0 && (count++ / (unsigned)every) & 1) {
+-        uint16_t tempo = (uint16_t)((f[5] << 8 | f[6]) + 4);
+-        uint16_t centre = (uint16_t)((f[7] << 8 | f[8]) + 4);
++    if (every > 0) {
++        unsigned step = (count++ / (unsigned)every) & 1 ? 4 : 0;
++        uint16_t tempo = (uint16_t)(MIN(f[5] << 8 | f[6], 0xFFFB) + step);
++        uint16_t centre = (uint16_t)(MIN(f[7] << 8 | f[8], 0xFFFB) + step);
+ 
+         f[5] = (uint8_t)(tempo >> 8);
+         f[6] = (uint8_t)tempo;
+diff --git a/hw/cdj/common/cdj_host_audio.c b/hw/cdj/common/cdj_host_audio.c
+index d53bd8d..976d498 100644
+--- a/hw/cdj/common/cdj_host_audio.c
++++ b/hw/cdj/common/cdj_host_audio.c
+@@ -10,6 +10,9 @@
+ #include "system/runstate.h"
+ #include "system/system.h"
+ 
++/* Buffers the Mac's sound device wanted and did not get (audio/coreaudio.m). */
++unsigned cdj_audio_starved;
++
+ struct CdjHostAudio {
+     CdjHostAudioCfg cfg;
+     AudioBackend *be;
+@@ -29,6 +32,7 @@ struct CdjHostAudio {
+     uint32_t asrc_frac;         /* 16.16 position inside the current frame */
+     uint32_t asrc_step;         /* 16.16 step, 0x10000 = 1:1 */
+     int16_t asrc_prev[2];       /* the frame the position has just passed */
++    double level;               /* the fill level, smoothed */
+     int64_t last_report_ms;
+     CdjLoopMute *loop;          /* NULL when the board has no pause loop */
+     uint32_t held_poll;         /* frames since cfg.held was asked */
+@@ -44,6 +48,13 @@ struct CdjHostAudio {
+ 
+ /* +/-4 % of 0x10000: the widest the ASRC may bend the rate, and so the pitch. */
+ #define ASRC_MAX 2621
++/*
++ * The fill error that bends it that far is at least this (150 ms), and the
++ * fill level is smoothed over this many callbacks: the ring fills in bursts,
++ * and with a short one they would otherwise be heard as a wavering pitch.
++ */
++#define ASRC_HALF_MIN 6615
++#define ASRC_SMOOTH 64
+ 
+ static void audio_cb(void *opaque, int avail)
+ {
+@@ -60,13 +71,14 @@ static void audio_cb(void *opaque, int avail)
+             info_report("%s audio: %" PRIu64 " frames in, %" PRIu64 " out, "
+                         "%" PRIu64 " underruns, %" PRIu64 " dropped in %"
+                         PRIu64 " trims, fill %u (prefill %u, cap %u), "
+-                        "asrc %+.2f %%",
++                        "asrc %+.2f %%, %u starved",
+                         a->cfg.label, a->frames_in, a->frames_out,
+                         a->underruns, a->dropped, a->trims, a->fill,
+                         a->prefill, a->maxlat,
+                         a->asrc
+                         ? 100.0 * ((double)a->asrc_step - 65536.0) / 65536.0
+-                        : 0.0);
++                        : 0.0,
++                        qatomic_read(&cdj_audio_starved));
+         }
+     }
+     /*
+@@ -76,10 +88,14 @@ static void audio_cb(void *opaque, int avail)
+     if (a->asrc) {
+         int32_t target = (int32_t)(a->maxlat ? (a->prefill + a->maxlat) / 2
+                                              : a->prefill * 2);
+-        int32_t half = target / 2 > 0 ? target / 2 : 1;
+-        int64_t err = (int64_t)a->fill - target;
+-        int64_t adj = err * ASRC_MAX / half;
++        int32_t half = MAX(target / 2, ASRC_HALF_MIN);
++        int64_t err;
++        int64_t adj;
+ 
++        a->level = a->priming ? target
++                              : a->level + (a->fill - a->level) / ASRC_SMOOTH;
++        err = (int64_t)a->level - target;
++        adj = err * ASRC_MAX / half;
+         if (adj > ASRC_MAX) {
+             adj = ASRC_MAX;
+         } else if (adj < -ASRC_MAX) {
+diff --git a/launcher/deck.py b/launcher/deck.py
+index 810f3ed..f8cbe47 100644
+--- a/launcher/deck.py
++++ b/launcher/deck.py
+@@ -36,7 +36,9 @@ PANEL_STATE_PORT = 40024
+ 
+ def default_audiodev():
+     k = host.kind()
+-    return "sdl" if k == host.WINDOWS else "coreaudio" if k == host.MACOS else "pa"
++    # On a Mac, short buffers filled often: about 17 ms instead of 46.
++    return "sdl" if k == host.WINDOWS else (
++        "coreaudio,timer-period=2500,out.buffer-count=3,out.buffer-length=5800" if k == host.MACOS else "pa")
+ 
+ 
+ def _monsock(lay):
+@@ -201,6 +203,11 @@ def command(lay, m, env, n=1, main=None):
+     folder = model.extract_dir(lay, m)
+     env = dict(env)
+     env["CDJ_ATA"] = "1"
++    if m.id == "cdj350":
++        # How often the panel reports. The player averages the fader over 16
++        # reports, and its display follows them too: at the board's default of
++        # 10 ms the fader takes half a second.
++        env["CDJ850_PANEL_PERIOD_MS"] = nonempty(env, "CDJ850_PANEL_PERIOD_MS", "2")
+     found = sites.find(lay, m, None if m.boots_flash else main)
+     sr_seed_slot = found.sr_seed_slot()
+     if sr_seed_slot is not None:
+@@ -230,8 +237,9 @@ def command(lay, m, env, n=1, main=None):
+     # and QEMU then hides the host cursor over it unless show-cursor is on.
+     argv += ["-display", display]
+     if nonempty(env, "NOSOUND", "0") != "1":
+-        # The same ring, prefill and latency cap (ms) as the NXS2's rig.
+-        env["CDJ_DSP_AUDIO"] = nonempty(env, "CDJ_DSP_AUDIO", "1:3000:150:450")
++        # Ring, prefill and latency cap (ms). The sound waits halfway between
++        # the last two, so they decide how soon a key is heard.
++        env["CDJ_DSP_AUDIO"] = nonempty(env, "CDJ_DSP_AUDIO", "1:3000:20:60")
+         argv += ["-audio", nonempty(env, "AUDIODEV", default_audiodev())]
+     group = link_group(env)
+     if group:
+diff --git a/patches/audio_coreaudio.m.patch b/patches/audio_coreaudio.m.patch
+new file mode 100644
+index 0000000..820c474
+--- /dev/null
++++ b/patches/audio_coreaudio.m.patch
+@@ -0,0 +1,22 @@
++diff --git a/audio/coreaudio.m b/audio/coreaudio.m
++index e4ec1df..d03dc06 100644
++--- a/audio/coreaudio.m
+++++ b/audio/coreaudio.m
++@@ -296,6 +296,9 @@ static ret_type glue(coreaudio_, name)args_decl                   \
++                        (hw, buf, size))
++ #undef COREAUDIO_WRAPPER_FUNC
++ 
+++/* Reported by the CDJ boards' sound output (hw/cdj/common/cdj_host_audio.c). */
+++extern unsigned cdj_audio_starved;
+++
++ /*
++  * callback to feed audiooutput buffer. called without BQL.
++  * allowed to lock "buf_mutex", but disallowed to have any other locks.
++@@ -331,6 +334,7 @@ static OSStatus out_device_ioproc(
++     /* if there are not enough samples, set signal and return */
++     if (pending_frames < frame_size) {
++         inInputTime = 0;
+++        qatomic_inc(&cdj_audio_starved);
++         coreaudio_voice_out_buf_unlock(core, "out_device_ioproc(empty)");
++         return 0;
++     }
+diff --git a/patches/regen.sh b/patches/regen.sh
+index 7aeaecd..612a51f 100755
+--- a/patches/regen.sh
++++ b/patches/regen.sh
+@@ -28,6 +28,7 @@ FILES=(
+     accel/tcg/tb-hash.h
+     accel/tcg/tb-jmp-cache.h
+     accel/tcg/tb-maint.c
++    audio/coreaudio.m
+     chardev/char-win-stdio.c
+     configure
+     hw/char/sh_serial.c
+@@ -77,6 +78,7 @@ FILES=(
+     tcg/wasm64/tcg-target.c.inc
+     tcg/wasm64/tcg-target.h
+     ui/cocoa.m
++    ui/vnc.c
+     util/event_notifier-posix.c
+     util/qemu-thread-posix.c
+     util/qemu-timer.c
+diff --git a/patches/ui_vnc.c.patch b/patches/ui_vnc.c.patch
+new file mode 100644
+index 0000000..ab8a61a
+--- /dev/null
++++ b/patches/ui_vnc.c.patch
+@@ -0,0 +1,21 @@
++diff --git a/ui/vnc.c b/ui/vnc.c
++index 656768f..4e842e9 100644
++--- a/ui/vnc.c
+++++ b/ui/vnc.c
++@@ -58,9 +58,13 @@
++ #include "io/dns-resolver.h"
++ #include "monitor/monitor.h"
++ 
++-#define VNC_REFRESH_INTERVAL_BASE GUI_REFRESH_INTERVAL_DEFAULT
++-#define VNC_REFRESH_INTERVAL_INC  50
++-#define VNC_REFRESH_INTERVAL_MAX  GUI_REFRESH_INTERVAL_IDLE
+++/*
+++ * CDJ decks: the only client is on this computer, and a display that stood
+++ * still must follow the next key at once, so the interval barely grows.
+++ */
+++#define VNC_REFRESH_INTERVAL_BASE 8
+++#define VNC_REFRESH_INTERVAL_INC  2
+++#define VNC_REFRESH_INTERVAL_MAX  16
++ static const struct timeval VNC_REFRESH_STATS = { 0, 500000 };
++ static const struct timeval VNC_REFRESH_LOSSY = { 2, 0 };
++ 
+diff --git a/tests/test_cdj350_display.py b/tests/test_cdj350_display.py
+index 3af3ac2..c4c54b4 100644
+--- a/tests/test_cdj350_display.py
++++ b/tests/test_cdj350_display.py
+@@ -42,8 +42,54 @@ static void feed_page(Cdj350Display *s, unsigned page, const uint8_t data[6])
+     assert(!memcmp(s->segments[page - 1], data, 6));
+ }
+ 
++/* All six pages with one bit pattern per text cell, as MAIN packs them. */
++static void feed_dots(Cdj350Display *s, const uint8_t cells[2][13][5])
++{
++    static const uint8_t at[13][2][2] = { /* {page, byte} of rows 1 and 2 */
++        {{0, 1}, {0, 6}}, {{0, 11}, {0, 17}}, {{0, 22}, {1, 1}},
++        {{1, 6}, {1, 11}}, {{1, 17}, {1, 22}}, {{2, 1}, {2, 6}},
++        {{2, 11}, {2, 17}}, {{3, 1}, {3, 6}}, {{3, 11}, {3, 17}},
++        {{4, 1}, {4, 6}}, {{4, 11}, {4, 17}}, {{5, 1}, {5, 6}},
++        {{5, 11}, {5, 17}},
++    };
++    uint8_t tx[6][2][16] = {0};
++
++    for (unsigned c = 0; c < 13; c++) {
++        for (unsigned r = 0; r < 2; r++) {
++            for (unsigned k = 0; k < 5; k++) {
++                unsigned b = at[c][r][1] + k;
++                tx[at[c][r][0]][b / 16][b % 16] = cells[r][c][k];
++            }
++        }
++    }
++    for (unsigned p = 0; p < 6; p++) {
++        uint8_t sum = 0;
++        tx[p][0][0] = (p + 1) << 4 | 1;
++        tx[p][1][0] = (p + 1) << 4 | 2;
++        for (unsigned i = 0; i < 28; i++) {
++            sum += tx[p][i / 16][i % 16];
++        }
++        tx[p][1][12] = sum;
++        cdj350_display_feed(s, tx[p]);
++    }
++}
++
+ int main(void)
+ {
++    {   /* Every dot of every cell goes to its own place. */
++        static Cdj350Display s;
++        static uint8_t cells[2][13][5];
++        for (unsigned i = 0; i < 2 * 13 * 35; i++) {
++            unsigned r = i / 455, c = i / 35 % 13, bit = i % 35;
++            memset(cells, 0, sizeof(cells));
++            cells[r][c][bit / 8] = 1u << (bit % 8);
++            feed_dots(&s, cells);
++            for (unsigned j = 0; j < 2 * 13 * 35; j++) {
++                assert(cdj350_dot(&s, j / 455, j / 35 % 13,
++                                  6 - j % 35 / 5, 4 - j % 5) == (i == j));
++            }
++        }
++    }
+     assert(!strcmp(cdj350_fl_range_label(0x5b), "\xb1" "10"));
+     assert(!strcmp(cdj350_fl_range_label(0x3b), "\xb1" "16"));
+     assert(!strcmp(cdj350_fl_range_label(0x0f), "WIDE"));
+@@ -87,8 +133,17 @@ int main(void)
+     assert(pixel(787, 166) == CDJ350_FL_WHITE);   /* BPM decimal */
+     assert(pixel(875, 42) == CDJ350_FL_RED);      /* range frame */
+     assert(pixel(45, 145) == CDJ350_FL_WHITE);    /* auto cue */
+-    assert(pixel(220, 222) == CDJ350_FL_WHITE);   /* row 1, A */
+-    assert(pixel(213, 287) == CDJ350_FL_WHITE);   /* row 2, > */
++    {   /* An A in the first cell of row 1, a comma in the last of row 2 */
++        static const uint8_t cells[2][13][5] = {
++            [0][0] = {0x31, 0xc6, 0x1f, 0xa3, 0x03}, [1][12] = {0, 0x0c, 0x21}};
++        static Cdj350Display s;
++        feed_dots(&s, cells);
++        cdj350_fl_render(&canvas, &s);
++        assert(pixel(220, 222) == CDJ350_FL_WHITE);   /* top of the A */
++        assert(pixel(213, 222) == CDJ350_FL_OFF);
++        assert(pixel(213, 264) == CDJ350_FL_WHITE);   /* its left foot */
++        assert(pixel(258, 222) == CDJ350_FL_OFF);
++    }
+ 
+     assert(pixel(45, 216) == CDJ350_FL_OFF);    /* INFO dark before page 5 changes */
+     assert(pixel(610, 74) == CDJ350_FL_OFF);    /* LOCK dark before page 4 changes */

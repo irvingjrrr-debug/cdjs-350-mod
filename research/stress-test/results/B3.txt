@@ -1,0 +1,15 @@
+list    Big          ]     M320 a      
+load    Big          ]     M320 b      
+@15396   1001 ms mt           state 3 ahead 9.3 s speed 1.000  {}
+@15804   1409 ms range:1      state 3 ahead 10.6 s speed 1.000  {}
+@17311   2916 ms fader:0      state 3 ahead 11.3 s speed 1.160  {'starts': 1, 'jumps': 1, 'hops': 62, 'plain': 31}
+@25327  10932 ms idle:8       state 3 ahead 14.0 s speed 1.160  {'hops': 526}
+@27930  13535 ms loop         state 4 ahead 12.9 s speed 1.160  {'hops': 171}
+@32651  18257 ms resize       state 4 ahead 13.7 s speed 1.160  {'starts': 6, 'jumps': 5, 'hops': 301, 'plain': 177}
+@33554  19159 ms exit         state 3 ahead 12.6 s speed 1.160  {'starts': 1, 'jumps': 1, 'hops': 58, 'plain': 30}
+@34858  20463 ms list         state 3 ahead 13.8 s speed 1.160  {'hops': 86}
+@39380  24985 ms sort         state 3 ahead 13.9 s speed 1.160  {'hops': 296}
+@41560  27166 ms scroll       state 3 ahead 13.4 s speed 1.160  {'hops': 144}
+@43342  28947 ms jump         state 3 ahead 13.3 s speed 1.160  {'starts': 4, 'jumps': 4, 'hops': 111, 'plain': 119}
+text   Big           ]     S045 song   
+sound 29.3 s, gaps of 20+ equal samples: 0 []

@@ -1,0 +1,14 @@
+list    Big          ]     M320 a      
+load    Big          ]     M320 a      
+@14331   1008 ms mt           state 3 ahead 9.3 s speed 1.000  {}
+@14739   1417 ms range:1      state 3 ahead 8.9 s speed 1.000  {}
+@16251   2928 ms fader:0      state 3 ahead 12.3 s speed 1.160  {'starts': 1, 'jumps': 1, 'hops': 64, 'plain': 31}
+@20275   6952 ms idle:4       state 3 ahead 14.6 s speed 1.160  {'hops': 264}
+   (ms until READY, s ahead) [(0, 10.9), (2039, 7.8), (1837, 9.1), (1600, 9.0), (1051, 9.1), (2015, 9.1)] {'ring_jumps': 0, 'slot_jumps': 6, 'loads': 10, 'copies': 1, 'lost': 4, 'stops': 2}
+@45750  32427 ms cues         state 3 ahead 2.9 s speed 1.160  {'starts': 6, 'jumps': 6, 'hops': 1666, 'plain': 174}
+   {'ring_jumps': 1, 'slot_jumps': 7, 'loads': 11, 'copies': 2, 'lost': 4, 'stops': 3}
+@50298  36975 ms spin         state 3 ahead 5.0 s speed 1.160  {'starts': 2, 'jumps': 2, 'hops': 295, 'plain': 58}
+@52314  38991 ms idle:2       state 3 ahead 9.8 s speed 1.160  {'hops': 132}
+text    M320 a       ]    320 a - make 
+sound 39.3 s, gaps of 20+ equal samples: 0 []
+exit 0

@@ -1,0 +1,8 @@
+list    Big          ]     M320 a      
+load    Big          ]     M320 b      
+@15397   1006 ms mt           state 3 ahead 13.3 s speed 1.000  {}
+@15817   1427 ms range:1      state 3 ahead 12.9 s speed 1.000  {}
+@17325   2934 ms fader:0      state 3 ahead 14.9 s speed 1.160  {'starts': 1, 'jumps': 1, 'hops': 52, 'plain': 31}
+@29335  14944 ms idle:12      state 3 ahead 13.6 s speed 1.160  {'hops': 667}
+text    M320 b       ]    M320 b - mak 
+sound 15.3 s, gaps of 20+ equal samples: 2 [(np.float64(1.99), np.int64(21)), (np.float64(14.74), np.int64(20))]

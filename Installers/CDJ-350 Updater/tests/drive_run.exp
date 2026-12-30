@@ -1,0 +1,36 @@
+# Drives the updater like a person would. Picks a drive only by its exact name
+# and device, and types yes only if the confirmation shows the same two.
+# Usage: expect drive_run.exp <updater> <volume> <device> <original> [mod]
+set timeout 900
+lassign $argv app vol dev orig mod
+proc quit {why} { puts "\nTEST STOPPED: $why"; catch {exec kill [exp_pid]}; exit 3 }
+spawn /bin/bash $app
+expect "or q to quit: " {send "1.14\r"} timeout {quit "no version question"} eof {exit 3}
+expect "f, s or q: " {} timeout {quit "no menu"} eof {exit 3}
+if {$mod eq ""} {send "2\r"} else {send "f\r"}
+expect {
+  "Original file: " {send -- "$orig\r"; exp_continue}
+  "Modded file: "   {send -- "$mod\r"; exp_continue}
+  "STOPPED:"        {quit "the updater refused"}
+  "Which drive? "   {}
+  timeout           {quit "no drive list"}
+}
+set list $expect_out(buffer)
+set n ""
+foreach line [split $list "\n"] {
+  if {[regexp {^ +([0-9]+)  (.*) \([0-9]+ MB, .*, (disk[0-9s]+)\)(?:, holds a rekordbox library)?\s*$} $line -> i v d] && $v eq $vol && $d eq $dev} {set n $i}
+}
+if {$n eq ""} {quit "$vol ($dev) is not in the list"}
+send "$n\r"
+expect "Type yes to continue: " {} timeout {quit "no confirmation"}
+if {![regexp {Drive:  (.*) \(.*, (disk[0-9s]+)\)} $expect_out(buffer) -> v d] || $v ne $vol || $d ne $dev} {quit "wrong drive in the confirmation"}
+send "yes\r"
+expect {
+  "STOPPED:" {expect -timeout 2 eof; quit "the updater reported a problem"}
+  "ON THE PLAYER" {}
+  timeout {quit "the write did not finish"}
+}
+expect "f, s or q: "
+send "q\r"
+expect eof
+exit 0

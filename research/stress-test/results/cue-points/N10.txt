@@ -1,0 +1,10 @@
+list    Big          ]     M320 a      
+load    Big          ]     M320 a      
+@16388   3009 ms idle:3       state 3 ahead 5.1 s speed 1.000  {}
+   (ms until READY, s ahead) [(730, 2.8), (1307, 2.2), (2113, 2.9), (742, 2.3), (1286, 2.5), (869, 2.2)] {'ring_jumps': 0, 'slot_jumps': 6, 'loads': 6, 'copies': 1, 'lost': 0, 'stops': 16}
+@40383  27004 ms cues         state 3 ahead 2.0 s speed 1.000  {}
+   {'ring_jumps': 0, 'slot_jumps': 7, 'loads': 7, 'copies': 2, 'lost': 0, 'stops': 21}
+@44985  31606 ms spin         state 3 ahead 2.0 s speed 1.000  {}
+text    M320 a       ]    M320 a - mak 
+sound 31.9 s, gaps of 20+ equal samples: 0 []
+exit 0

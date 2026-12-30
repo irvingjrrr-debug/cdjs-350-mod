@@ -1,0 +1,119 @@
+--- a/mods/quant_loops/cdj350/payload/quant_loops.c	2026-12-25 15:14:40.832085982 +0000
++++ b/mods/quant_loops/cdj350/payload/quant_loops.c	2026-12-25 15:48:11.470364325 +0000
+@@ -651,6 +651,7 @@
+ static volatile u32 qb_in_blk, qb_a0, qb_num, qb_den, qb_out_blk, qb_acc;
+ static volatile u32 qb_last;         /* block position of the last call, or QB_CONT / QB_ENTRY */
+ static volatile u32 qb_n;            /* blocks played in this pass */
++static volatile u8 qb_by_hand;       /* LOOP OUT was pressed: the player's own jump to the in is still to come */
+ static u8 qb_expect, qb_expect_ticks;
+ static u32 qb_seen_in, qb_seen_out;  /* the loop the tick last looked at */
+ 
+@@ -685,6 +686,7 @@
+     u32 d = 40u * b->den, n = b->num + b->a0 * b->den;
+ 
+     qb_armed = 0;
++    qb_by_hand = 0;
+     qb_in_frame = in_frame;
+     qb_in_blk = b->in_blk;
+     qb_a0 = b->a0;
+@@ -842,6 +844,88 @@
+     return 0;
+ }
+ 
++/* LOOP OUT by hand: the player jumps to the in the moment it handles the key,
++ * up to half a step before or after the out point the loop was snapped to, so
++ * the first pass is out of step with the beat by that much. bass_apart's feeder
++ * code calls this before it plays the first block after any jump, with the
++ * block position the play had reached (from) and where it is now (pos): play on from there when the out
++ * is still ahead, else from as far past the in as the play was past the out. */
++volatile u32 quant_loops_hand_early, quant_loops_hand_late, quant_loops_hand_missed;
++
++void quant_loops_jumped(u32 from, u32 pos)
++{
++    u32 f0 = qb_in_frame * 7u, len, over, n, d;
++
++    if (!qb_armed || !qb_by_hand)
++        return;
++    if (pos < f0 || pos >= f0 + 7u)
++        return;                      /* not the jump to the in */
++    qb_by_hand = 0;
++    if (from <= qb_in_blk)
++        return;
++    if (from < qb_out_blk) {
++        if (quant_loops_ring_jump(from))
++            quant_loops_hand_early++;
++        else
++            quant_loops_hand_missed++;
++        return;
++    }
++    len = qb_out_blk - qb_in_blk;
++    over = (from - qb_out_blk) % len;
++    if (!quant_loops_ring_jump(qb_in_blk + over)) {
++        quant_loops_hand_missed++;
++        return;
++    }
++    quant_loops_hand_late++;
++    n = qb_num + qb_acc;             /* the next pass, as after a wrap */
++    d = 40u * qb_den;
++    qb_acc = n % d;
++    qb_out_blk = qb_in_blk + n / d;
++    quant_loops_blk_next = qb_out_blk;
++}
++
++/* For bass_apart, which reads the loop ahead of the play. Fills now with the
++ * out block of the pass under way, its remainder, the in block and the length
++ * in 1/(40 den) blocks. Returns the loop's number, 0 when no block loop runs. */
++u32 quant_loops_now(u32 now[5])
++{
++    u32 wraps, late, id;
++
++    do {
++        wraps = quant_loops_blk_wraps;
++        late = quant_loops_hand_late;
++        id = quant_loops_blk_arms;
++        if (!qb_armed || qb_miss || (C350_LOOP_ACTIVE != 1 && !qb_expect))
++            return 0;            /* a loop that was left stays armed */
++        now[0] = qb_out_blk;
++        now[1] = qb_acc;
++        now[2] = qb_in_blk;
++        now[3] = qb_num;
++        now[4] = qb_den;
++    } while (wraps != quant_loops_blk_wraps || late != quant_loops_hand_late || id != quant_loops_blk_arms || !qb_armed);
++    return id;
++}
++
++/* bass_apart moved the read pointer this many blocks further than the feeder's
++ * usual one (-1 or 1): no jump, so the hook must not take it for one. */
++void quant_loops_moved(int blocks)
++{
++    if (qb_last < QB_ENTRY)
++        qb_last += (u32)blocks;
++    qb_n += (u32)blocks;
++}
++
++/* The place in the ring (in blocks) of block pos of this track, -1 if it isn't there. */
++int quant_loops_find(u32 pos)
++{
++    u32 f = pos / C350_BLOCKS_PER_FRAME, cur = (u32)C350_RING_READ_INDEX, s;
++
++    s = ql_mod((s32)cur + (s32)f - (s32)c350_ring_sector_to_frame((int)cur));
++    if (c350_ring_sector_to_frame((int)s) != f || c350_sector_track((int)s) != c350_sector_track((int)cur))
++        return -1;
++    return (int)(s * C350_BLOCKS_PER_FRAME + pos % C350_BLOCKS_PER_FRAME);
++}
++
+ /* Pool 0x0C06EDB0 (read at 0x0C06EBF6 in the feeder ISR 0x0C06E118, forward
+  * loop-out test): the block loop, else the stock test. The other loop-out
+  * word (0x0C06E72C, the path that can play in reverse) stays stock. */
+@@ -1161,8 +1245,10 @@
+                     quant_loops_last_out = pos;
+                 }
+             }
+-            if (ql_op_ok && (out == pos || t >= 0))
++            if (ql_op_ok && (out == pos || t >= 0)) {
+                 qb_set(&ql_op);
++                qb_by_hand = 1;
++            }
+         }
+     }
+     c350_audio_send_cmd(cmd, flag, a3, mode, sector, a6, a7, src);

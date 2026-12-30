@@ -1,0 +1,18 @@
+# lp.py <upd> <tag> <mt> <lvl> <counts addr|0> <img> : hand loop, auto loop, resize, exit with MASTER TEMPO; prints bass_apart_counts
+import sys; sys.path.insert(0,'/tmp/work/lab')
+from deck import *
+upd,tag,mt,lvl,CNT=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4],0),int(sys.argv[5],16)
+fl='/tmp/work/r2/%s.bin'%tag; flash_from_upd(upd,fl)
+d=Deck(fl,'/tmp/work/r2/'+sys.argv[6],tag=tag,audio=True)
+d.waitfor(lambda:any('NO DISC' in t for t in d.text()),30000,'boot')
+d.key('usb',1500,2500); d.rot(2); d.run(800); d.key('push',200,1500); d.rot(1); d.run(500); d.key('push',200,2500)
+d.waitfor(lambda:d.state()==3,60000,'play')
+if mt: d.key('mt',150,500)
+if lvl>=0: d.send('5:%d:0:lvl'%lvl); d.send('6:0:0:lvl')
+d.run(3000)
+def note(w): print('%-10s'%w,d.ms(),'st',d.state(),'in %d out %d play %d sent %x'%(d.x(0xc7e4d4c),d.x(0xc7e4d74),d.x(0xc7e4d30),(d.x(0xc7e4fd6,'b')<<16)|(d.x(0xc7e4fd7,'b')<<8)|d.x(0xc7e4fd8,'b')),[d.x(CNT+4*i) for i in range(8)] if CNT else '',flush=True)
+note('start'); d.key('div+',80,100); note('auto'); d.run(5000); note('4 beats')
+for k in ('div-','div-','div-','div-','div+','div+'): d.key(k,80,1500); note(k)
+d.key('reloop',80,1500); note('exit')
+d.key('loop_in',80,1650); d.key('loop_out',80,100); note('hand'); d.run(5000); note('looping'); d.key('reloop',80,1200); note('exit')
+shutil.copyfile(d.wav,'/tmp/work/r2/%s.wav'%tag); d.close()

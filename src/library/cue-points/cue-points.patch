@@ -1,0 +1,91 @@
+diff -ruN a/mods/payload/common/c350_pcm.c b/mods/payload/common/c350_pcm.c
+--- a/mods/payload/common/c350_pcm.c	2026-12-26 03:09:34.361409015 +0000
++++ b/mods/payload/common/c350_pcm.c	2026-12-26 03:09:34.359600920 +0000
+@@ -1,7 +1,7 @@
+ /* SPDX-License-Identifier: GPL-2.0-or-later */
+ /*
+  * c350_pcm.c -- pcm_ring_write on CDJ-350 MAIN 1.14 (pool 0x0C0B4CD8,
+- * stock 0x0C0DCA1A), shared by pcm_zero_copy.
++ * stock 0x0C0DCA1A), shared by pcm_zero_copy and cue_points.
+  */
+ #include "c350.h"
+ 
+@@ -14,8 +14,19 @@
+     return src;
+ }
+ 
++/* cue_points: 1 = the audio belongs to a cue it is loading, not to the ring. */
++int c350_cue_points_pcm(u32 src, u32 n_longwords) __attribute__((weak, noinline));
++int c350_cue_points_pcm(u32 src, u32 n_longwords)
++{
++    (void)src;
++    (void)n_longwords;
++    return 0;
++}
++
+ void c350_pcm_write(u32 src, u32 n_longwords)
+ {
+     src = pcm_zero_copy_source(src, n_longwords);
++    if (c350_cue_points_pcm(src, n_longwords))
++        return;
+     C350_STOCK_PCM_WRITE(src, n_longwords);
+ }
+diff -ruN a/mods/payload/common/c350_ui.c b/mods/payload/common/c350_ui.c
+--- a/mods/payload/common/c350_ui.c	2026-12-26 03:09:34.351604746 +0000
++++ b/mods/payload/common/c350_ui.c	2026-12-26 03:09:34.350087356 +0000
+@@ -333,11 +333,25 @@
+ int c350_beat_jump_keys(void) __attribute__((weak, noinline));
+ int c350_beat_jump_keys(void) { return 0; }
+ 
++void c350_cue_points_keys(void) __attribute__((weak, noinline));
++void c350_cue_points_keys(void) {}
++
++/* cue_points: 1 = the list of cues is open and has been sent instead. */
++int c350_cue_points_text(void) __attribute__((weak, noinline));
++int c350_cue_points_text(void) { return 0; }
++
++/* Stock 0x0C0679CC(mode, rows), for the display code. */
++u32 c350_ui_text(u32 mode, int rows)
++{
++    return c350_cue_points_text() ? 3u : UI_TEXT_COPY(mode, rows);
++}
++
+ int c350_ui_keys(void)
+ {
+     (void)c350_usbb_link_keys_ui();
+     if (!c350_beat_jump_keys())
+         c350_loop_resize_keys();
++    c350_cue_points_keys();
+     ui_flash_tick();
+     return UI_KEYS_CHECK();
+ }
+diff -ruN a/mods/payload/include/c350_ui.h b/mods/payload/include/c350_ui.h
+--- a/mods/payload/include/c350_ui.h	2026-12-26 03:09:34.370403244 +0000
++++ b/mods/payload/include/c350_ui.h	2026-12-26 03:09:34.368580898 +0000
+@@ -80,5 +80,6 @@
+ /* ---- Shared key filter chain (pool 0x0C0C84A8 -> 0x0C0DC9B4) & FL flash ---- */
+ int c350_ui_keys(void);
+ void c350_ui_flash(const char *msg);
++u32 c350_ui_text(u32 mode, int rows);            /* pools of 0x0C0679CC */
+ 
+ #endif /* C350_UI_H */
+diff -ruN a/mods/usbb_link/cdj350/payload/link.c b/mods/usbb_link/cdj350/payload/link.c
+--- a/mods/usbb_link/cdj350/payload/link.c	2026-12-26 03:09:34.379048133 +0000
++++ b/mods/usbb_link/cdj350/payload/link.c	2026-12-26 03:09:34.377600687 +0000
+@@ -67,6 +67,7 @@
+ #define C350_TEXT_MODE  C350_U8(0x0C9B816F)
+ #define C350_TEXT_ROW1  ((volatile u8 *)0x0C9B87F3)
+ #define C350_TEXT_ROW2  ((volatile u8 *)0x0C9B88F3)
++u32 c350_ui_text(u32 mode, int rows);     /* c350_ui.c: stock's, or the list of cue_points */
+ #define c350_text_copy  C350_FN(0x0C0679CC, u32, (u32, int))
+ #define c350_keys_check C350_FN(0x0C0DC9B4, int, (void))
+ 
+@@ -1326,7 +1327,7 @@
+ {
+     int state = usbb_link_status;
+     if (state == OFF || state == MOUNTED)
+-        return c350_text_copy(mode, arg);
++        return c350_ui_text(mode, arg);
+ 
+     int mount_error = usbb_link_mount_error &&
+                       (s32)(C350_TICK_MS - mount_error_until) < 0;

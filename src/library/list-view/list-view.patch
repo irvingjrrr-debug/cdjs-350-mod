@@ -1,0 +1,655 @@
+diff --git a/mods/beat_jump/cdj350/payload/beat_jump.c b/mods/beat_jump/cdj350/payload/beat_jump.c
+index d0e05c5..d2a18e7 100644
+--- a/mods/beat_jump/cdj350/payload/beat_jump.c
++++ b/mods/beat_jump/cdj350/payload/beat_jump.c
+@@ -3,6 +3,7 @@
+  * beat_jump (CDJ-350 MAIN 1.14): BPM LOCK (K2.2) acts as shift key:
+  *   BPM LOCK + SEARCH + / -       Beat Jump +N / -N (or Loop Move when looping)
+  *   BPM LOCK + LOOP DIVIDE + / -  Jump size up / down (1/2/4/8/16/32 beats)
++ *   BPM LOCK + DISPLAY            Next list order (browse: DEFAULT / BPM / KEY)
+  *   BPM LOCK tap (no combo)       Replays press edge to stock BPM LOCK
+  *   UTILITY > JUMP SIZE           View / cycle jump size on the FL display
+  */
+@@ -287,6 +288,11 @@ static void bj_do(int dir)
+ 
+ static u16 bj_prev_w7;
+ static u16 bj_prev_w8;
++static u8 bj_display_used;      /* DISPLAY went to a combo: hide it until it is released */
++
++/* browse.c: the next list order; returns the message to show, 0 if none. */
++const char *c350_browse_next_order(void) __attribute__((weak, noinline));
++const char *c350_browse_next_order(void) { return 0; }
+ 
+ int c350_beat_jump_keys(void)
+ {
+@@ -301,6 +307,13 @@ int c350_beat_jump_keys(void)
+     if (!beat_jump_on)
+         return 0;
+ 
++    if (bj_display_used) {
++        if (w8 & 0x0100u)
++            C350_KEY_K2 = (u16)(C350_KEY_K2 & ~C350_K2_DISPLAY);
++        else
++            bj_display_used = 0;
++    }
++
+     if (bj_replay_tap) {
+         bj_replay_tap = 0;
+         C350_KEY_K2 = (u16)(C350_KEY_K2 | C350_K2_BPM_LOCK);
+@@ -316,7 +329,16 @@ int c350_beat_jump_keys(void)
+             bj_shift_held = 1u;
+             bj_shift_used = 0;
+         }
+-        if ((w8 & 0x1000u) && !(p8 & 0x1000u)) {
++        if ((w8 & 0x0100u) && !(p8 & 0x0100u)) {
++            const char *msg = c350_browse_next_order();
++
++            if (msg) {
++                bj_shift_used = 1u;
++                bj_display_used = 1u;
++                C350_KEY_K2 = (u16)(C350_KEY_K2 & ~C350_K2_DISPLAY);
++                c350_ui_flash(msg);
++            }
++        } else if ((w8 & 0x1000u) && !(p8 & 0x1000u)) {
+             bj_shift_used = 1u;
+             bj_do(1);
+         } else if ((w8 & 0x0800u) && !(p8 & 0x0800u)) {
+diff --git a/mods/browse/cdj350/payload/browse.c b/mods/browse/cdj350/payload/browse.c
+index c306aff..73b9a76 100644
+--- a/mods/browse/cdj350/payload/browse.c
++++ b/mods/browse/cdj350/payload/browse.c
+@@ -6,6 +6,8 @@
+  *
+  * The rekordbox DB client is the same library as the CDJ-850's, so the
+  * played table and the sort hooks follow mods/browse/cdj850/payload/browse.c.
++ * A track title shows what the list is sorted by ("128 Title", "8A Title"),
++ * after a '=' when its key fits the loaded track's.
+  * What differs on the CDJ-350: the played time counts in the 1 ms key tick
+  * (no display-pass hook), the sort order is a UTILITY item (SORT DEFAULT /
+  * BPM / KEY, saved; the CDJ-350's MENU key is DISPLAY), and the sort hooks
+@@ -21,6 +23,7 @@
+ #define DB_KEY_COL      0x14u
+ #define DB_USB_DRIVE    3u
+ #define DB_USB_TRACKS   0x0301u                 /* drive 3, rekordbox DB kind 1 */
++#define IN_BROWSER(sel) (((sel) >> 16 & 0xFFu) == 1u)   /* the list on the display; 2 and 3: the player's own copies */
+ #define CACHE_TITLE_OFF 0x14u                   /* UTF-16 title after a cache entry's track id */
+ #define DB_REQUEST_SPARE_ARG 7u                 /* menu cache key word, zero in USB browse requests */
+ #define DB_ITEM_TRACK   0x04u
+@@ -58,6 +61,14 @@
+ 
+ volatile u32 browse_on = 1;
+ 
++/* info_order.c; without that mod no key shows and KEY sorts by key ID. */
++const u8 *info_order_track_key(u32 id) __attribute__((weak, noinline));
++const u8 *info_order_track_key(u32 id) { (void)id; return 0; }
++void info_order_key_ascii(const volatile u16 *t, u8 *out) __attribute__((weak, noinline));
++void info_order_key_ascii(const volatile u16 *t, u8 *out) { (void)t; out[0] = 0; }
++int info_order_camelot(const u8 *t, int *minor) __attribute__((weak, noinline));
++int info_order_camelot(const u8 *t, int *minor) { (void)t; (void)minor; return 0; }
++
+ struct played_track {
+     u32 id;
+     u32 elapsed;
+@@ -74,7 +85,10 @@ static u32 previous_id;
+ volatile u32 browse_marked;             /* evidence: titles prefixed */
+ volatile u32 browse_sorted;             /* evidence: sorted USB track lists */
+ volatile u32 browse_resorted;           /* evidence: open lists reordered by a SORT change */
++volatile u32 browse_labelled;           /* evidence: titles with a BPM, key or match mark */
+ static u32 open_results;                /* the open track list (track list sort, below) */
++static u32 open_request;                /* its request; 0: none */
++static u32 open_args[6];                /* ... and argument words 1..6 */
+ 
+ /* Pool 0x0C053D94 (read at 0x0C053CAC): the successful export.pdb open
+  * loads the sort menu; a new USB export clears the played table. */
+@@ -93,6 +107,7 @@ int browse_unmount_export(u32 db, u32 drive)
+     if (drive == DB_USB_DRIVE) {
+         export_mounted = 0;
+         open_results = 0;
++        open_request = 0;
+     }
+     return STOCK_UNMOUNT(db, drive);
+ }
+@@ -169,12 +184,14 @@ int browse_played(u32 id)
+ /* Pool 0x0C02CE98 (read at 0x0C02CDF2): the browse reply adds its header
+  * and each item through this routine (r5 item type, r7 the UTF-16 title in
+  * the 0x114-byte cache entry). A played track's title gets a '*'. */
++static int title_label(u16 *out, int n, u32 id);
++
+ int browse_add_item(u32 reply, u32 type, u32 attr, u32 title)
+ {
+     static u16 marked_title[TITLE_WORDS];
+     const volatile u16 *t = (const volatile u16 *)title;
+     u32 id;
+-    int n;
++    int n, i;
+ 
+     type &= 0xFFu;
+     if (!browse_on || !export_mounted || history_generation != mount_generation ||
+@@ -182,15 +199,21 @@ int browse_add_item(u32 reply, u32 type, u32 attr, u32 title)
+         !title || (title & 1))
+         return STOCK_ADD_ITEM(reply, type, attr, title);
+     id = C350_U32(title - CACHE_TITLE_OFF);
+-    if (!id || id == 0xFFFFFFFFu || !t[0] || !browse_played(id))
++    if (!id || id == 0xFFFFFFFFu || !t[0])
++        return STOCK_ADD_ITEM(reply, type, attr, title);
++    n = 0;
++    if (browse_played(id)) {
++        marked_title[n++] = '*';
++        browse_marked++;
++    }
++    n = title_label(marked_title, n, id);
++    if (n == 0)
+         return STOCK_ADD_ITEM(reply, type, attr, title);
+-    marked_title[0] = '*';
+-    for (n = 1; n < TITLE_WORDS - 1 && t[n - 1]; n++)
+-        marked_title[n] = t[n - 1];
++    for (i = 0; n < TITLE_WORDS - 1 && t[i]; i++)
++        marked_title[n++] = t[i];
+     if (marked_title[n - 1] >= 0xD800 && marked_title[n - 1] <= 0xDBFF)
+         n--;
+     marked_title[n] = 0;
+-    browse_marked++;
+     return STOCK_ADD_ITEM(reply, type, attr, (u32)marked_title);
+ }
+ 
+@@ -201,11 +224,15 @@ enum sort_mode { SORT_DEFAULT, SORT_BPM, SORT_KEY };
+ static u8 request_sort;     /* database task: the order of the request being served */
+ static volatile u32 sort_generation;    /* +1 per SORT change: older cached lists never match */
+ 
++struct id_row {
++    u32 id;
++    u32 row;
++};
++
+ /* The open track list: the results finish_results last built for a USB
+  * track list, with its stock index (the list's own order) and each row's
+  * BPM and key, so a SORT change can reorder it in place without the
+  * database. Buffers from edbmalloc, in the database task. */
+-static u32 open_results;
+ static u32 open_rows;
+ static u32 open_index;
+ static u32 open_count;
+@@ -213,6 +240,7 @@ static u16 *open_stock;
+ static u32 *open_bpm;       /* by row number */
+ static u32 *open_key;
+ static void *open_work;     /* count struct id_row for order_index */
++static struct id_row *open_ids;     /* by content ID, for the titles */
+ 
+ static u32 selected_sort(void)
+ {
+@@ -232,22 +260,60 @@ static int usb_request(u32 selection)
+  * request, so it carries the order: a list cached in one order is never
+  * reused in another, and with the SORT generation above it no list cached
+  * before a SORT change is reused after it. Playlists (0x1105) skip the cache
+- * and are rebuilt. */
++ * and are rebuilt.
++ *
++ * A track list from the cache would not pass finish_results, so the open list
++ * below would still be the one before it. A request known to give track lists
++ * therefore gets a word 7 of its own unless it asks for the open list again. */
++#define TRACK_REQUESTS  16u
++static u16 track_requests[TRACK_REQUESTS];
++static u32 track_request_next;
++static u32 track_nonce;
++static u32 request_now;
++static u32 request_args[6];
++
++static int gives_tracks(u32 request)
++{
++    u32 i;
++
++    for (i = 0; i < TRACK_REQUESTS; i++)
++        if (track_requests[i] == request)
++            return 1;
++    return 0;
++}
++
++static int is_open_request(void)
++{
++    u32 i;
++
++    if (!open_results || open_request != request_now)
++        return 0;
++    for (i = 0; i < 6; i++)
++        if (open_args[i] != request_args[i])
++            return 0;
++    return 1;
++}
++
+ int browse_track_cache(u32 cache, u32 selection, u32 request, volatile u32 *arguments)
+ {
+     request_sort = SORT_DEFAULT;
+     if (usb_request(selection)) {
++        u32 i;
++
+         request_sort = (u8)selected_sort();
+-        arguments[DB_REQUEST_SPARE_ARG] = request_sort | sort_generation << 8;
++        request_now = IN_BROWSER(selection) ? request & 0xFFFFu : 0;
++        for (i = 0; i < 6; i++)
++            request_args[i] = arguments[i + 1];
++        arguments[DB_REQUEST_SPARE_ARG] = request_sort | (sort_generation & 0xFFFu) << 8;
++        if (request_now && gives_tracks(request_now)) {
++            if (!is_open_request())
++                track_nonce = (track_nonce + 1u) & 0x7FFu;
++            arguments[DB_REQUEST_SPARE_ARG] |= 0x80000000u | track_nonce << 20;
++        }
+     }
+     return STOCK_MENU_CACHE(cache, selection, request, arguments);
+ }
+ 
+-struct id_row {
+-    u32 id;
+-    u32 row;
+-};
+-
+ static void sort_id_rows(struct id_row *v, u32 n)
+ {
+     u32 gap, i, j;
+@@ -360,7 +426,9 @@ static int track_list(u32 results)
+ 
+ static void forget_open(void)
+ {
+-    open_results = 0;
++    open_results = 0;           /* first: title_label reads the arrays while it is set */
++    open_request = 0;
++    STOCK_FREE(open_ids);
+     STOCK_FREE(open_stock);
+     STOCK_FREE(open_bpm);
+     STOCK_FREE(open_key);
+@@ -368,6 +436,50 @@ static void forget_open(void)
+     open_stock = 0;
+     open_bpm = open_key = 0;
+     open_work = 0;
++    open_ids = 0;
++}
++
++/* Camelot order: 2 * number, + 1 for major ("8A" 16, "8B" 17). */
++#define KEY_RANK_MAX    25u
++
++static u32 key_rank(const u8 *text)
++{
++    int minor = 0, n = info_order_camelot(text, &minor);
++
++    return n ? (u32)n * 2u + (minor ? 0u : 1u) : 0u;
++}
++
++/* Key IDs to Camelot ranks, so KEY sorts around the wheel. A key that is no
++ * Camelot key comes after those, by its ID; a track without one last. */
++static void rank_keys(u32 *key, u32 count)
++{
++    static struct { u32 id, rank; } seen[32];
++    u32 used = 0, i, k;
++
++    for (i = 0; i < count; i++) {
++        u32 id = key[i], rank = 0, text = 0;
++        u8 name[8];
++
++        if (id == 0 || id == 0xFFFFFFFFu) {
++            key[i] = 0xFFFFFFFFu;
++            continue;
++        }
++        for (k = 0; k < used && seen[k].id != id; k++)
++            ;
++        if (k < used) {
++            rank = seen[k].rank;
++        } else {
++            if (c350_db_key_name(id, &text) == 0 && text) {
++                info_order_key_ascii((const volatile u16 *)text, name);
++                rank = key_rank(name);
++            }
++            if (used < 32u) {
++                seen[used].id = id;
++                seen[used++].rank = rank;
++            }
++        }
++        key[i] = rank ? rank : (id & 0x7FFFFFFFu) + KEY_RANK_MAX + 1u;
++    }
+ }
+ 
+ /* Keep the new list: its stock index and each row's BPM and key. */
+@@ -379,12 +491,17 @@ static int remember_open(u32 results)
+     struct id_row *ids;
+     u32 i;
+ 
++    if (request_now && !gives_tracks(request_now)) {
++        track_requests[track_request_next] = (u16)request_now;
++        track_request_next = (track_request_next + 1u) % TRACK_REQUESTS;
++    }
+     forget_open();
+     open_stock = STOCK_MALLOC(count * sizeof *open_stock);
+     open_bpm = STOCK_MALLOC(count * sizeof *open_bpm);
+     open_key = STOCK_MALLOC(count * sizeof *open_key);
+-    open_work = ids = STOCK_MALLOC(count * sizeof *ids);
+-    if (!open_stock || !open_bpm || !open_key || !ids) {
++    open_work = STOCK_MALLOC(count * sizeof *ids);
++    open_ids = ids = STOCK_MALLOC(count * sizeof *ids);
++    if (!open_stock || !open_bpm || !open_key || !open_work || !ids) {
+         forget_open();
+         return 0;
+     }
+@@ -398,6 +515,10 @@ static int remember_open(u32 results)
+         forget_open();
+         return 0;
+     }
++    rank_keys(open_key, count);
++    for (i = 0; i < 6; i++)
++        open_args[i] = request_args[i];
++    open_request = request_now;
+     open_rows = rows;
+     open_index = (u32)index;
+     open_count = count;
+@@ -405,6 +526,38 @@ static int remember_open(u32 results)
+     return 1;
+ }
+ 
++/* A track list that is not on the display: the player builds its own copy of
++ * the list a track was loaded from, for TRACK SEARCH. It gets the same order,
++ * and the list on the display stays the open one. */
++static void sort_other(u32 results)
++{
++    volatile u16 *index = (volatile u16 *)RESULTS_INDEX(results);
++    u32 rows = RESULTS_ROWS(results), count = RESULTS_COUNT(results), i;
++    struct id_row *ids;
++    u32 *bpm, *key;
++
++    if (request_sort == SORT_DEFAULT || count < 2)
++        return;
++    ids = STOCK_MALLOC(count * sizeof *ids);
++    bpm = STOCK_MALLOC(count * sizeof *bpm);
++    key = STOCK_MALLOC(count * sizeof *key);
++    if (ids && bpm && key) {
++        for (i = 0; i < count; i++) {
++            ids[i].id = ROW_ID(rows + i * ROW_SIZE);
++            ids[i].row = i;
++        }
++        sort_id_rows(ids, count);
++        if (content_values(RESULTS_SELECTION(results), ids, count, bpm, key)) {
++            rank_keys(key, count);
++            order_index(index, count, request_sort == SORT_BPM ? bpm : key, ids);
++            browse_sorted++;
++        }
++    }
++    STOCK_FREE(key);
++    STOCK_FREE(bpm);
++    STOCK_FREE(ids);
++}
++
+ /* Hook on finish_results (0x0C0AFA30, called with bsr) at 0x0C0AFB5A, the
+  * success path after the index (+0x2C) is built in the list's own order and
+  * before the rows are numbered from it. results_hook.s passes the results
+@@ -414,8 +567,13 @@ void browse_sort_results(u32 *regs, u32 *sp, u32 results)
+ {
+     (void)regs;
+     (void)sp;
+-    if (!results || !usb_request(RESULTS_SELECTION(results)) || !track_list(results) ||
+-        !remember_open(results))
++    if (!results || !usb_request(RESULTS_SELECTION(results)) || !track_list(results))
++        return;
++    if (!IN_BROWSER(RESULTS_SELECTION(results))) {
++        sort_other(results);
++        return;
++    }
++    if (!remember_open(results))
+         return;
+     if (request_sort != SORT_DEFAULT && open_count > 1) {
+         order_index((volatile u16 *)open_index, open_count,
+@@ -457,6 +615,86 @@ static void resort_open(u32 order)
+         STOCK_BROWSE_REDRAW();
+ }
+ 
++/* ---- what a title shows in front ---- */
++
++/* The BPM x100 and key rank of a track of the open list. The browser's task
++ * asks while the database task may replace the list, so interrupts are off
++ * for the few steps of the search. */
++static int open_values(u32 id, u32 *bpm, u32 *key)
++{
++    u32 sr = c350_irq_save();
++    const struct id_row *hit = open_results ? find_id(open_ids, open_count, id) : 0;
++
++    if (hit) {
++        *bpm = open_bpm[hit->row];
++        *key = open_key[hit->row];
++    }
++    c350_irq_restore(sr);
++    return hit != 0;
++}
++
++/* The loaded track's key rank, 0 if unknown. */
++static u32 loaded_key(u32 id)
++{
++    static u32 known_id, known_rank;
++    const u8 *text;
++
++    if (!id)
++        return 0;
++    text = info_order_track_key(id);
++    if (text) {
++        known_id = id;
++        known_rank = key_rank(text);
++    }
++    return known_id == id ? known_rank : 0;
++}
++
++/* Keys that mix: the same, one step around the wheel, or the same number's
++ * other letter. */
++int browse_keys_fit(u32 a, u32 b)
++{
++    u32 d;
++
++    if (a < 2u || b < 2u || a > KEY_RANK_MAX || b > KEY_RANK_MAX)
++        return 0;
++    if (a / 2u == b / 2u)
++        return 1;
++    d = (a / 2u + 12u - b / 2u) % 12u;
++    return (a & 1u) == (b & 1u) && (d == 1u || d == 11u);
++}
++
++static int put_number(u16 *out, int n, u32 v)
++{
++    if (v >= 100u)
++        out[n++] = (u16)('0' + v / 100u % 10u);
++    if (v >= 10u)
++        out[n++] = (u16)('0' + v / 10u % 10u);
++    out[n++] = (u16)('0' + v % 10u);
++    return n;
++}
++
++static int title_label(u16 *out, int n, u32 id)
++{
++    u32 bpm = 0, key = 0, sort = selected_sort(), loaded = loaded_id();
++    int from = n;
++
++    if (!open_values(id, &bpm, &key))
++        return n;
++    if (id != loaded && browse_keys_fit(key, loaded_key(loaded)))
++        out[n++] = '=';
++    if (sort == SORT_BPM && bpm && bpm < 99950u) {
++        n = put_number(out, n, (bpm + 50u) / 100u);
++        out[n++] = ' ';
++    } else if (sort == SORT_KEY && key >= 2u && key <= KEY_RANK_MAX) {
++        n = put_number(out, n, key / 2u);
++        out[n++] = key & 1u ? 'B' : 'A';
++        out[n++] = ' ';
++    }
++    if (n != from)
++        browse_labelled++;
++    return n;
++}
++
+ /* UTILITY: SORT DEFAULT / BPM / KEY (c350_ui.c owns the list). */
+ static const char *br_sort_value(void)
+ {
+@@ -475,6 +713,17 @@ static void br_sort_select(void)
+     resort_open(order);
+ }
+ 
++/* BPM LOCK + DISPLAY (beat_jump.c). */
++const char *c350_browse_next_order(void)
++{
++    static const char *const names[] = { "SORT OFF", "SORT BPM", "SORT KEY" };
++
++    if (!browse_on)
++        return 0;
++    br_sort_select();
++    return names[selected_sort()];
++}
++
+ static const c350_ui_utility_item br_sort_item = {
+     30u, "SORT", br_sort_value, br_sort_select,
+ };
+diff --git a/mods/info_order/cdj350/payload/info_order.c b/mods/info_order/cdj350/payload/info_order.c
+index 53eef82..fe97ec4 100644
+--- a/mods/info_order/cdj350/payload/info_order.c
++++ b/mods/info_order/cdj350/payload/info_order.c
+@@ -50,6 +50,14 @@ io_meta *info_order_meta(u32 id)
+     return 0;
+ }
+ 
++/* The key text of a track the DB server read lately, 0 if unknown (browse). */
++const u8 *info_order_track_key(u32 id)
++{
++    io_meta *m = info_order_meta(id);
++
++    return m && m->key[0] ? m->key : 0;
++}
++
+ /* UTF-16 (big endian, as the DB keeps it) to ASCII; stops at NUL or a
+  * character outside 0x20..0x7E. */
+ void info_order_key_ascii(const volatile u16 *t, u8 *out)
+diff --git a/mods/payload/include/c350.h b/mods/payload/include/c350.h
+index 8450404..7a6fc9d 100644
+--- a/mods/payload/include/c350.h
++++ b/mods/payload/include/c350.h
+@@ -105,6 +105,7 @@ typedef signed int s32;
+ #define C350_K0_LOOP_DIV_PLUS   (1u << 8)
+ #define C350_K0_LOOP_DIV_MINUS  (1u << 9)
+ #define C350_K2_BPM_LOCK        (1u << 2)
++#define C350_K2_DISPLAY         (1u << 12)
+ 
+ /* ---- Loops ---- */
+ #define C350_LOOP_IN_SECTOR     C350_U16(0x0C7E4D5C)  /* in record +0x10: its ring sector */
+diff --git a/tests/test_cdj350_browse.py b/tests/test_cdj350_browse.py
+index 28144a9..e2ecf9e 100644
+--- a/tests/test_cdj350_browse.py
++++ b/tests/test_cdj350_browse.py
+@@ -44,6 +44,7 @@ LOG = 0x0DDFE000
+ REC, CACHE, ARGS = 0x0F100000, 0x0F101000, 0x0F102000
+ RESULTS, ROWS, INDEX, DBROWS, HEAP = 0x0F103000, 0x0F103100, 0x0F103300, 0x0F103400, 0x0F104000
+ NEXT_PTR = 0x0F103F00
++IRQ_RESTORE = 0x0C0BAF6C
+ 
+ needs_toolchain = pytest.mark.skipif(not payloadbuild.have_toolchain(), reason="sh-elf toolchain not installed")
+ needs_main = pytest.mark.skipif(not MAIN.is_file(), reason="extract/cdj350/c350_main_unpacked.bin is not present (needs CDJ_EMULATOR)")
+@@ -170,6 +171,9 @@ def _mem(p):
+     _stub(m, 0x0C084DE4, _log(9, 1))                      # settings_save
+     _stub(m, 0x0C06777A, _log(10))                        # display_request
+     m.add(0x0C1CAF00, bytes(0x20))                        # UTILITY timeout, level, cursor
++    _stub(m, 0x0C07D14C, _log(12, 1))                     # key name: not found
++    _stub(m, 0x0C0BAF62, "rts\n mov #0,r0\n")             # interrupts off
++    _stub(m, IRQ_RESTORE, "rts\n nop\n")
+     return m
+ 
+ 
+@@ -384,7 +388,8 @@ def test_sort_change_reorders_the_open_list(p):
+     m.put32(0x0C9998F0, 4)
+     for _ in range(2):
+         _call(p, m, "c350_ui_utility_select", 3, 5)            # back to DEFAULT
+-    assert _request(p, m, 1, request=0x1004) == 1 | 6 << 8  # lists cached before never match
++    # lists cached before never match; the high bits only tell track requests apart
++    assert _request(p, m, 1, request=0x1004) & 0xFFFFF == 1 | 6 << 8
+ 
+ 
+ def test_sort_change_leaves_replaced_results_alone(p):
+@@ -401,3 +406,91 @@ def test_sort_change_leaves_replaced_results_alone(p):
+     _call(p, m, "browse_unmount_export", 0x55, 3)          # the export closed
+     _call(p, m, "c350_ui_utility_select", 3, 5)
+     assert _order(m, 4) == [0, 1, 2, 3] and m.u32(_sym(p, "browse_resorted")) == 0
++
++
++# ---- what a title shows in front (browse with info_order) ----
++
++KEY_NAMES = 0x0F105000
++
++
++@pytest.fixture(scope="module")
++def pk():
++    if not payloadbuild.have_toolchain():
++        pytest.skip("sh-elf toolchain not installed")
++    return payloadbuild.build(["browse", "info_order"], "cdj350")
++
++
++def _key_mem(pk, names):
++    """_mem with a key table: key ID n is names[n], UTF-16, 16 bytes each."""
++    m = _mem(pk)
++    m.regions = [r for r in m.regions if r[0] != 0x0C07D14C]
++    _stub(m, 0x0C07D14C, """
++        shll2   r4
++        shll2   r4
++        mov.l   1f,r0
++        add     r0,r4
++        mov.l   r4,@r5
++        rts
++        mov     #0,r0
++        .align 2
++1:      .long   %#x
++""" % KEY_NAMES)
++    for i, name in names.items():
++        m.write(KEY_NAMES + 16 * i, name.encode("utf-16-be") + b"\0\0")
++    return m
++
++
++def _title(pk, m, rid, title):
++    _entry(m, rid, title)
++    _call(pk, m, "browse_add_item", 0x77, 0x04, 0x10, CACHE + 0x14)
++    return _utf16(m, _arg(m, 1, 3))
++
++
++def test_key_sort_follows_the_camelot_wheel(pk):
++    # key IDs out of wheel order: 5 = 2A, 9 = 11B, 1 = 10A, 2 = 2B
++    m = _key_mem(pk, {5: "2A", 9: "11B", 1: "10A", 2: "2B"})
++    _call(pk, m, "browse_mount_export", 3)
++    _request(pk, m, 2)
++    _results(m, TRACKS)
++    _hook(pk, m, RESULTS)
++    assert _order(m, 4) == [0, 3, 2, 1]
++
++
++def test_titles_show_what_the_list_is_sorted_by(pk):
++    m = _key_mem(pk, {5: "2A", 9: "11B", 1: "10A", 2: "2B"})
++    _call(pk, m, "browse_mount_export", 3)
++    _call(pk, m, "browse_tick")
++    for sort, want in ((0, "AAA"), (1, "200 AAA"), (2, "2A AAA")):
++        _request(pk, m, sort)
++        _results(m, TRACKS)
++        _hook(pk, m, RESULTS)
++        assert _title(pk, m, 11, "AAA") == want
++        assert _title(pk, m, 77, "Other") == "Other"       # not in the open list
++
++
++@pytest.mark.parametrize("a,b,fit", [
++    ("8A", "8A", 1), ("8A", "8B", 1), ("8A", "7A", 1), ("8A", "9A", 1), ("12B", "1B", 1), ("1A", "12A", 1),
++    ("8A", "9B", 0), ("8A", "10A", 0), ("8A", "2A", 0), ("1A", "11A", 0)])
++def test_keys_that_fit(pk, a, b, fit):
++    rank = [2 * int(k[:-1]) + (k[-1] == "B") for k in (a, b)]
++    m = _mem(pk)
++    assert _call(pk, m, "browse_keys_fit", *rank) == fit
++    assert _call(pk, m, "browse_keys_fit", *reversed(rank)) == fit
++    assert _call(pk, m, "browse_keys_fit", rank[0], 0) == 0
++
++
++def test_the_players_own_list_copy_leaves_the_open_list(p):
++    """Selection byte 2 is 2 or 3 for the copies the player builds: sorted alike, never the open list."""
++    m = _mem(p)
++    _call(p, m, "browse_mount_export", 3)
++    _request(p, m, 1)
++    _results(m, TRACKS)
++    _hook(p, m, RESULTS)
++    opened = m.u32(_sym(p, "browse_resorted"))
++    _request(p, m, 1, selection=0x00020301, request=0x1105)
++    _results(m, [(13, 40000, 1), (12, 12800, 9), (11, 20000, 5)], selection=0x00020301)
++    _hook(p, m, RESULTS)
++    assert _order(m, 3) == [1, 2, 0]
++    _results(m, TRACKS)                                    # the open list's results, as before
++    _call(p, m, "c350_ui_utility_select", 3, 5)            # SORT KEY still finds it
++    assert m.u32(_sym(p, "browse_resorted")) == opened + 1

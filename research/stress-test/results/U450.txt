@@ -1,0 +1,8 @@
+list    Big          ]     M320 a      
+load    Big          ]     M320 b      
+@15372   1003 ms mt           state 3 ahead 13.0 s speed 1.000  {}
+@15788   1418 ms range:1      state 3 ahead 12.6 s speed 1.000  {}
+@17310   2941 ms fader:0      state 3 ahead 14.9 s speed 1.160  {'starts': 1, 'jumps': 1, 'hops': 64, 'plain': 31}
+@29316  14946 ms idle:12      state 3 ahead 13.0 s speed 1.160  {'hops': 787}
+text    M320 b       ]    M320 b - mak 
+sound 15.3 s, gaps of 20+ equal samples: 0 []

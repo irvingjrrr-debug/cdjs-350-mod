@@ -1,0 +1,62 @@
+--- a/mods/usbb_link/cdj350/payload/link.c	2026-12-25 02:07:53.375158234 +0000
++++ b/mods/usbb_link/cdj350/payload/link.c	2026-12-25 03:23:02.767628134 +0000
+@@ -53,7 +53,7 @@
+ #define SLOT_STATE      ((volatile u32 *)0x0C825480)
+ #define SLOT_LETTER     ((volatile u8 *)0x0C7F500C)
+ #define SLOT_LUN        ((volatile u32 *)0x0C80527C)
+-#define FAT_CACHE0      ((void *)0x0C7F5010)    /* 0x10084 bytes */
++#define FAT_CACHE0      ((void *)0x0C7F5014)    /* 0x10084 bytes */
+ #define DIR_CACHE0      ((void *)0x0C805280)    /* 0x20000 bytes */
+ #define DIR_SECT0       ((void *)0x0C825280)
+ #define USB_MODE        C350_U32(0x0CDC0464)    /* 1 host (USB-A), 2 function (USB-B), 3 paused */
+@@ -72,9 +72,9 @@
+ #define find_drive          C350_FN(0x0C01D63E, void *, (int letter))
+ #define lun_get             C350_FN(0x0C01C9BA, void *, (int idx))
+ #define ini_disk_sect       C350_FN(0x0C08EEF2, int, (u8 *vol, int letter, void *drv, u32 arg, int removable, int sector_size))
+-#define ini_cache           C350_FN(0x0C08A590, int, (u8 *vol, void *cache, u32 size))
++#define ini_cache           C350_FN(0x0C08A574, int, (u8 *vol, void *cache, u32 size))
+ #define ini_blk_cache_dir   C350_FN(0x0C08A7A0, int, (u8 *vol, void *buf, u32 size, int n, void *sect))
+-#define refresh_cache       C350_FN(0x0C08AAF4, int, (u8 *vol))
++#define refresh_cache       C350_FN(0x0C08ABF4, int, (u8 *vol))
+ #define set_partition       C350_FN(0x0C08E0EE, void, (u8 *vol, int idx))
+ #define ct_mount_disk       C350_FN(0x0C08F1BC, int, (u8 *vol))
+ #define drive_register      C350_FN(0x0C0F88D4, void, (int letter, int type, int a, int b))
+@@ -1198,7 +1198,7 @@
+             usbb_link_status = LIST;
+         break;
+     case MOUNTING:
+-        if (!C350_U32(0x0CDC2B20) && host_ready && !want_exit && !lost_host) {
++        if (C350_U32(0x0CDC2B20) != 1u && host_ready && !want_exit && !lost_host) {
+             usbb_link_mount_error = mount();
+             if (!usbb_link_mount_error) {
+                 usbb_link_status = MOUNTED;
+@@ -1269,6 +1269,8 @@
+ 
+ u32 usbb_link_display(u32 mode, int arg);
+ 
++static u32 redraw_at;
++
+ int c350_usbb_link_keys_ui(void)
+ {
+     u16 src = PANEL_SOURCES;
+@@ -1301,7 +1303,7 @@
+         if (usbb_link_drives && !want_exit && !lost_host) {
+             int next = (int)cursor + (s16)(ROTARY - rotary_prev);
+             cursor = next < 0 ? 0u : (unsigned)next >= usbb_link_drives ? usbb_link_drives - 1 : (unsigned)next;
+-            if (enter_edge && !C350_U32(0x0CDC2B20)) {
++            if (enter_edge && C350_U32(0x0CDC2B20) != 1u) {
+                 usbb_link_drive = drive_lists[drive_bank][cursor].source;
+                 usbb_link_mount_error = 0;
+                 usbb_link_status = MOUNTING;
+@@ -1310,6 +1312,11 @@
+         irq_restore(sr);
+         rotary_prev = ROTARY;
+     }
++    if (usbb_link_status != OFF && usbb_link_status != MOUNTED &&
++        (s32)(C350_TICK_MS - redraw_at) >= 0) {
++        redraw_at = C350_TICK_MS + 250;
++        usbb_link_display(3, 2);
++    }
+     return 0;
+ }
+ 

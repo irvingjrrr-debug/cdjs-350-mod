@@ -1,0 +1,13 @@
+list    Big          ]     M320 a      
+load    Big          ]     M320 a      
+@14348   1013 ms mt           state 3 ahead 3.1 s speed 1.000  {}
+@14760   1427 ms range:1      state 3 ahead 3.5 s speed 1.000  {}
+@16274   2940 ms fader:0      state 3 ahead 4.2 s speed 1.160  {'starts': 1, 'jumps': 1, 'hops': 63, 'plain': 31}
+@19292   5958 ms idle:3       state 3 ahead 4.9 s speed 1.160  {'hops': 198}
+   (ms until READY, s ahead) [(2918, 3.1), (11139, 2.1), (10910, 2.2), (10240, 2.1), (10235, 2.1), (11385, 2.2)] {'ring_jumps': 0, 'slot_jumps': 6, 'loads': 6, 'copies': 1, 'lost': 0, 'stops': 13}
+@93226  79891 ms cues         state 3 ahead 1.7 s speed 1.160  {'starts': 6, 'jumps': 6, 'hops': 4843, 'plain': 175}
+   {'ring_jumps': 0, 'slot_jumps': 6, 'loads': 6, 'copies': 2, 'lost': 0, 'stops': 13}
+@97916  84582 ms spin         state 3 ahead 2.7 s speed 1.160  {'hops': 308}
+text   H 8/8   LOAD  ]   3:00 HOT CUE  
+sound 84.9 s, gaps of 20+ equal samples: 0 []
+exit 0

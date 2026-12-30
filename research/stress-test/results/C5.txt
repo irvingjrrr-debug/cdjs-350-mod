@@ -1,0 +1,15 @@
+list    Big          ]     M320 a      
+load    Big          ]     F24 b       
+@15492   1018 ms mt           state 3 ahead 2.1 s speed 1.000  {}
+@15922   1448 ms range:1      state 3 ahead 2.6 s speed 1.000  {}
+@17450   2975 ms fader:0      state 3 ahead 2.3 s speed 1.160  {'jumps': 1, 'late': 13, 'hops': 26, 'plain': 528}
+@25474  10999 ms idle:8       state 3 ahead 0.5 s speed 1.160  {'starts': 2, 'underruns': 1, 'late': 37, 'hops': 328, 'plain': 1560, 'nodata': 111}
+@28063  13588 ms loop         state 3 ahead 1.0 s speed 1.160  {'hops': 128, 'nodata': 31}
+@32834  18362 ms resize       state 3 ahead 1.0 s speed 1.160  {'starts': 1, 'underruns': 1, 'hops': 243, 'plain': 80, 'nodata': 40}
+@33745  19271 ms exit         state 3 ahead 0.5 s speed 1.160  {'hops': 60}
+@35079  20604 ms list         state 3 ahead 0.6 s speed 1.160  {'underruns': 1, 'hops': 61, 'plain': 50, 'nodata': 43}
+@39684  25209 ms sort         state 3 ahead 0.1 s speed 1.160  {'starts': 1, 'hops': 254, 'plain': 28, 'nodata': 78}
+@41953  27479 ms scroll       state 3 ahead 0.5 s speed 1.160  {'hops': 115, 'nodata': 17}
+@43776  29301 ms jump         state 3 ahead 1.7 s speed 1.160  {'jumps': 3, 'late': 17, 'hops': 46, 'plain': 710}
+text   Big           ]   BJUMP -4      
+sound 29.6 s, gaps of 20+ equal samples: 11 [(np.float64(0.0), np.int64(7611)), (np.float64(5.98), np.int64(21576)), (np.float64(8.44), np.int64(22619)), (np.float64(11.03), np.int64(19426)), (np.float64(13.35), np.int64(18620)), (np.float64(15.66), np.int64(22607)), (np.float64(18.08), np.int64(19115)), (np.float64(20.5), np.int64(23783)), (np.float64(23.11), np.int64(19664)), (np.float64(25.44), np.int64(19080)), (np.float64(27.59), np.int64(18319))]

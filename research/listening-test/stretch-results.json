@@ -1,0 +1,770 @@
+{
+  "abba": {
+    "-6": {
+      "pioneer": {
+        "spectrum_db": 0.18,
+        "worst_db": 0.66,
+        "delay_ms": 41,
+        "hits": 55,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 3.6
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.23,
+        "worst_db": 1.02,
+        "delay_ms": -23,
+        "hits": 56,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.8
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.18,
+        "worst_db": 0.63,
+        "delay_ms": -23,
+        "hits": 56,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 5.4
+      },
+      "bungee": {
+        "spectrum_db": 0.48,
+        "worst_db": 0.86,
+        "delay_ms": 0,
+        "hits": 56,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "rubber-band": {
+        "spectrum_db": 0.41,
+        "worst_db": 0.64,
+        "delay_ms": 0,
+        "hits": 56,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      }
+    },
+    "+3": {
+      "pioneer": {
+        "spectrum_db": 0.18,
+        "worst_db": 0.59,
+        "delay_ms": 52,
+        "hits": 56,
+        "hits_lost_percent": 1.8,
+        "hits_doubled_percent": 3.6
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.2,
+        "worst_db": 0.93,
+        "delay_ms": -6,
+        "hits": 56,
+        "hits_lost_percent": 1.8,
+        "hits_doubled_percent": 1.8
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.19,
+        "worst_db": 0.48,
+        "delay_ms": -12,
+        "hits": 56,
+        "hits_lost_percent": 1.8,
+        "hits_doubled_percent": 1.8
+      },
+      "bungee": {
+        "spectrum_db": 0.38,
+        "worst_db": 0.72,
+        "delay_ms": 0,
+        "hits": 56,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "rubber-band": {
+        "spectrum_db": 0.41,
+        "worst_db": 0.63,
+        "delay_ms": 0,
+        "hits": 56,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.8
+      }
+    },
+    "+6": {
+      "pioneer": {
+        "spectrum_db": 0.21,
+        "worst_db": 0.8,
+        "delay_ms": 52,
+        "hits": 56,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.8
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.22,
+        "worst_db": 0.99,
+        "delay_ms": -6,
+        "hits": 56,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.8
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.21,
+        "worst_db": 0.74,
+        "delay_ms": -12,
+        "hits": 56,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.8
+      },
+      "bungee": {
+        "spectrum_db": 0.47,
+        "worst_db": 0.83,
+        "delay_ms": 0,
+        "hits": 56,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "rubber-band": {
+        "spectrum_db": 0.43,
+        "worst_db": 0.67,
+        "delay_ms": 0,
+        "hits": 56,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.8
+      }
+    }
+  },
+  "arthur-russell": {
+    "-6": {
+      "pioneer": {
+        "spectrum_db": 0.26,
+        "worst_db": 0.97,
+        "delay_ms": 41,
+        "hits": 120,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 4.2
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.25,
+        "worst_db": 0.98,
+        "delay_ms": -23,
+        "hits": 122,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 5.7
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.22,
+        "worst_db": 0.78,
+        "delay_ms": -17,
+        "hits": 122,
+        "hits_lost_percent": 0.8,
+        "hits_doubled_percent": 1.6
+      },
+      "bungee": {
+        "spectrum_db": 0.64,
+        "worst_db": 1.34,
+        "delay_ms": 0,
+        "hits": 122,
+        "hits_lost_percent": 7.4,
+        "hits_doubled_percent": 0.8
+      },
+      "rubber-band": {
+        "spectrum_db": 0.52,
+        "worst_db": 1.02,
+        "delay_ms": 0,
+        "hits": 122,
+        "hits_lost_percent": 6.6,
+        "hits_doubled_percent": 0.0
+      }
+    },
+    "+3": {
+      "pioneer": {
+        "spectrum_db": 0.24,
+        "worst_db": 0.89,
+        "delay_ms": 52,
+        "hits": 122,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 3.3
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.22,
+        "worst_db": 0.92,
+        "delay_ms": -6,
+        "hits": 122,
+        "hits_lost_percent": 1.6,
+        "hits_doubled_percent": 2.5
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.2,
+        "worst_db": 0.68,
+        "delay_ms": -17,
+        "hits": 122,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "bungee": {
+        "spectrum_db": 0.5,
+        "worst_db": 1.04,
+        "delay_ms": 0,
+        "hits": 122,
+        "hits_lost_percent": 2.5,
+        "hits_doubled_percent": 1.6
+      },
+      "rubber-band": {
+        "spectrum_db": 0.5,
+        "worst_db": 0.99,
+        "delay_ms": 0,
+        "hits": 122,
+        "hits_lost_percent": 7.4,
+        "hits_doubled_percent": 3.3
+      }
+    },
+    "+6": {
+      "pioneer": {
+        "spectrum_db": 0.28,
+        "worst_db": 1.12,
+        "delay_ms": 52,
+        "hits": 121,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 3.3
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.24,
+        "worst_db": 1.01,
+        "delay_ms": -6,
+        "hits": 122,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.6
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.23,
+        "worst_db": 0.97,
+        "delay_ms": -12,
+        "hits": 122,
+        "hits_lost_percent": 0.8,
+        "hits_doubled_percent": 1.6
+      },
+      "bungee": {
+        "spectrum_db": 0.63,
+        "worst_db": 1.27,
+        "delay_ms": 0,
+        "hits": 122,
+        "hits_lost_percent": 3.3,
+        "hits_doubled_percent": 2.5
+      },
+      "rubber-band": {
+        "spectrum_db": 0.53,
+        "worst_db": 1.05,
+        "delay_ms": 0,
+        "hits": 122,
+        "hits_lost_percent": 7.4,
+        "hits_doubled_percent": 0.0
+      }
+    }
+  },
+  "bowie-fame": {
+    "-6": {
+      "pioneer": {
+        "spectrum_db": 0.23,
+        "worst_db": 0.84,
+        "delay_ms": 41,
+        "hits": 52,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 3.8
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.26,
+        "worst_db": 1.03,
+        "delay_ms": -23,
+        "hits": 54,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.9
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.21,
+        "worst_db": 0.74,
+        "delay_ms": -17,
+        "hits": 54,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 3.7
+      },
+      "bungee": {
+        "spectrum_db": 0.52,
+        "worst_db": 1.0,
+        "delay_ms": 0,
+        "hits": 55,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "rubber-band": {
+        "spectrum_db": 0.48,
+        "worst_db": 0.77,
+        "delay_ms": 0,
+        "hits": 55,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      }
+    },
+    "+3": {
+      "pioneer": {
+        "spectrum_db": 0.21,
+        "worst_db": 0.66,
+        "delay_ms": 52,
+        "hits": 54,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.22,
+        "worst_db": 0.81,
+        "delay_ms": -6,
+        "hits": 54,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.9
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.19,
+        "worst_db": 0.56,
+        "delay_ms": -12,
+        "hits": 54,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.9
+      },
+      "bungee": {
+        "spectrum_db": 0.41,
+        "worst_db": 0.82,
+        "delay_ms": 0,
+        "hits": 54,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 5.6
+      },
+      "rubber-band": {
+        "spectrum_db": 0.47,
+        "worst_db": 0.74,
+        "delay_ms": 0,
+        "hits": 54,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      }
+    },
+    "+6": {
+      "pioneer": {
+        "spectrum_db": 0.25,
+        "worst_db": 1.01,
+        "delay_ms": 52,
+        "hits": 53,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.29,
+        "worst_db": 1.1,
+        "delay_ms": -6,
+        "hits": 54,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 3.7
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.22,
+        "worst_db": 0.86,
+        "delay_ms": -12,
+        "hits": 54,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "bungee": {
+        "spectrum_db": 0.5,
+        "worst_db": 0.92,
+        "delay_ms": 0,
+        "hits": 54,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.9
+      },
+      "rubber-band": {
+        "spectrum_db": 0.49,
+        "worst_db": 0.78,
+        "delay_ms": 0,
+        "hits": 54,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      }
+    }
+  },
+  "bowie-lets-dance": {
+    "-6": {
+      "pioneer": {
+        "spectrum_db": 0.23,
+        "worst_db": 0.67,
+        "delay_ms": 41,
+        "hits": 46,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.21,
+        "worst_db": 0.95,
+        "delay_ms": -23,
+        "hits": 46,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 2.2
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.17,
+        "worst_db": 0.63,
+        "delay_ms": -17,
+        "hits": 46,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 2.2
+      },
+      "bungee": {
+        "spectrum_db": 0.49,
+        "worst_db": 0.83,
+        "delay_ms": 0,
+        "hits": 46,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "rubber-band": {
+        "spectrum_db": 0.41,
+        "worst_db": 0.63,
+        "delay_ms": 0,
+        "hits": 46,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      }
+    },
+    "+3": {
+      "pioneer": {
+        "spectrum_db": 0.18,
+        "worst_db": 0.57,
+        "delay_ms": 52,
+        "hits": 45,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.17,
+        "worst_db": 0.59,
+        "delay_ms": -6,
+        "hits": 45,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.15,
+        "worst_db": 0.45,
+        "delay_ms": -12,
+        "hits": 45,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "bungee": {
+        "spectrum_db": 0.39,
+        "worst_db": 0.7,
+        "delay_ms": 0,
+        "hits": 45,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "rubber-band": {
+        "spectrum_db": 0.4,
+        "worst_db": 0.63,
+        "delay_ms": 0,
+        "hits": 45,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      }
+    },
+    "+6": {
+      "pioneer": {
+        "spectrum_db": 0.22,
+        "worst_db": 0.82,
+        "delay_ms": 52,
+        "hits": 45,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.23,
+        "worst_db": 1.01,
+        "delay_ms": -6,
+        "hits": 45,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.19,
+        "worst_db": 0.68,
+        "delay_ms": -12,
+        "hits": 45,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "bungee": {
+        "spectrum_db": 0.49,
+        "worst_db": 0.79,
+        "delay_ms": 0,
+        "hits": 45,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "rubber-band": {
+        "spectrum_db": 0.42,
+        "worst_db": 0.67,
+        "delay_ms": 0,
+        "hits": 45,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      }
+    }
+  },
+  "crazy-gang": {
+    "-6": {
+      "pioneer": {
+        "spectrum_db": 0.24,
+        "worst_db": 0.65,
+        "delay_ms": 41,
+        "hits": 51,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 5.9
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.25,
+        "worst_db": 0.99,
+        "delay_ms": -23,
+        "hits": 51,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 3.9
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.22,
+        "worst_db": 0.71,
+        "delay_ms": -17,
+        "hits": 51,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "bungee": {
+        "spectrum_db": 0.54,
+        "worst_db": 1.02,
+        "delay_ms": 0,
+        "hits": 51,
+        "hits_lost_percent": 3.9,
+        "hits_doubled_percent": 0.0
+      },
+      "rubber-band": {
+        "spectrum_db": 0.45,
+        "worst_db": 0.7,
+        "delay_ms": 0,
+        "hits": 51,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      }
+    },
+    "+3": {
+      "pioneer": {
+        "spectrum_db": 0.22,
+        "worst_db": 0.62,
+        "delay_ms": 52,
+        "hits": 51,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.22,
+        "worst_db": 0.96,
+        "delay_ms": -6,
+        "hits": 51,
+        "hits_lost_percent": 2.0,
+        "hits_doubled_percent": 0.0
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.2,
+        "worst_db": 0.55,
+        "delay_ms": -12,
+        "hits": 51,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "bungee": {
+        "spectrum_db": 0.44,
+        "worst_db": 0.89,
+        "delay_ms": 0,
+        "hits": 51,
+        "hits_lost_percent": 2.0,
+        "hits_doubled_percent": 0.0
+      },
+      "rubber-band": {
+        "spectrum_db": 0.46,
+        "worst_db": 0.71,
+        "delay_ms": 0,
+        "hits": 51,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      }
+    },
+    "+6": {
+      "pioneer": {
+        "spectrum_db": 0.27,
+        "worst_db": 0.94,
+        "delay_ms": 52,
+        "hits": 51,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 2.0
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.28,
+        "worst_db": 1.12,
+        "delay_ms": -6,
+        "hits": 51,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 2.0
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.23,
+        "worst_db": 0.77,
+        "delay_ms": -12,
+        "hits": 51,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "bungee": {
+        "spectrum_db": 0.53,
+        "worst_db": 0.98,
+        "delay_ms": 0,
+        "hits": 51,
+        "hits_lost_percent": 2.0,
+        "hits_doubled_percent": 2.0
+      },
+      "rubber-band": {
+        "spectrum_db": 0.48,
+        "worst_db": 0.75,
+        "delay_ms": 0,
+        "hits": 51,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      }
+    }
+  },
+  "erika-de-casier": {
+    "-6": {
+      "pioneer": {
+        "spectrum_db": 0.18,
+        "worst_db": 0.67,
+        "delay_ms": 41,
+        "hits": 80,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 5.0
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.21,
+        "worst_db": 0.89,
+        "delay_ms": -23,
+        "hits": 84,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.2
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.18,
+        "worst_db": 0.7,
+        "delay_ms": -17,
+        "hits": 84,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.2
+      },
+      "bungee": {
+        "spectrum_db": 0.56,
+        "worst_db": 0.96,
+        "delay_ms": 0,
+        "hits": 84,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "rubber-band": {
+        "spectrum_db": 0.49,
+        "worst_db": 0.67,
+        "delay_ms": 0,
+        "hits": 84,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      }
+    },
+    "+3": {
+      "pioneer": {
+        "spectrum_db": 0.2,
+        "worst_db": 0.55,
+        "delay_ms": 52,
+        "hits": 83,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.18,
+        "worst_db": 0.65,
+        "delay_ms": -6,
+        "hits": 83,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.16,
+        "worst_db": 0.51,
+        "delay_ms": -12,
+        "hits": 83,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "bungee": {
+        "spectrum_db": 0.45,
+        "worst_db": 0.81,
+        "delay_ms": 0,
+        "hits": 84,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "rubber-band": {
+        "spectrum_db": 0.48,
+        "worst_db": 0.65,
+        "delay_ms": 0,
+        "hits": 84,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      }
+    },
+    "+6": {
+      "pioneer": {
+        "spectrum_db": 0.22,
+        "worst_db": 0.81,
+        "delay_ms": 52,
+        "hits": 83,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "wsola-tuned": {
+        "spectrum_db": 0.2,
+        "worst_db": 0.88,
+        "delay_ms": -6,
+        "hits": 83,
+        "hits_lost_percent": 1.2,
+        "hits_doubled_percent": 1.2
+      },
+      "wsola-patient": {
+        "spectrum_db": 0.19,
+        "worst_db": 0.72,
+        "delay_ms": -12,
+        "hits": 83,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 1.2
+      },
+      "bungee": {
+        "spectrum_db": 0.54,
+        "worst_db": 0.9,
+        "delay_ms": 0,
+        "hits": 84,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      },
+      "rubber-band": {
+        "spectrum_db": 0.52,
+        "worst_db": 0.68,
+        "delay_ms": 0,
+        "hits": 84,
+        "hits_lost_percent": 0.0,
+        "hits_doubled_percent": 0.0
+      }
+    }
+  }
+}

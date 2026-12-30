@@ -1,0 +1,18 @@
+list    Big          ]     M320 a      
+load    Big          ]     F24 a       
+@15324   1002 ms mt           state 3 ahead 12.9 s speed 1.000  {}
+@15727   1405 ms range:1      state 3 ahead 12.5 s speed 1.000  {}
+@17228   2906 ms fader:0      state 3 ahead 14.9 s speed 1.160  {'starts': 1, 'jumps': 1, 'hops': 63, 'plain': 31}
+@25229  10907 ms idle:8       state 3 ahead 13.6 s speed 1.160  {'hops': 525}
+   ms until READY [0, 1, 0, 0, 0, 0] {'ring_jumps': 0, 'slot_jumps': 6, 'loads': 28, 'copies': 1, 'lost': 0, 'stops': 3}
+@42002  27680 ms cues         state 3 ahead 9.6 s speed 1.160  {'starts': 6, 'jumps': 6, 'hops': 1094, 'plain': 174}
+   {'ring_jumps': 0, 'slot_jumps': 8, 'loads': 35, 'copies': 1, 'lost': 0, 'stops': 5}
+@46442  32120 ms spin         state 3 ahead 12.5 s speed 1.160  {'starts': 2, 'jumps': 2, 'hops': 289, 'plain': 58}
+@49026  34704 ms loop         state 4 ahead 11.4 s speed 1.160  {'hops': 169}
+@53674  39352 ms resize       state 4 ahead 12.4 s speed 1.160  {'starts': 4, 'jumps': 3, 'hops': 300, 'plain': 116}
+@54557  40235 ms exit         state 3 ahead 15.4 s speed 1.160  {'hops': 58}
+@55858  41536 ms list         state 3 ahead 13.9 s speed 1.160  {'hops': 85}
+@60277  45955 ms sort         state 3 ahead 12.8 s speed 1.160  {'hops': 290}
+@62296  47974 ms scroll       state 3 ahead 14.4 s speed 1.160  {'hops': 133}
+@63599  49277 ms list         state 3 ahead 12.9 s speed 1.160  {'hops': 85}
+exit 124

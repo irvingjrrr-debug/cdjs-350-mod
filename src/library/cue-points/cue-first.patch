@@ -1,0 +1,330 @@
+diff -ru a/mods/cue_points/cdj350/payload/cue_points.c b/mods/cue_points/cdj350/payload/cue_points.c
+--- a/mods/cue_points/cdj350/payload/cue_points.c	2026-12-26 13:02:15.840962858 +0000
++++ b/mods/cue_points/cdj350/payload/cue_points.c	2026-12-26 13:02:15.842469127 +0000
+@@ -388,12 +388,17 @@
+ static volatile u32 cp_bg_words, cp_bg_metas;
+ static u32 cp_bg_since;
+ static u8 cp_bg_sub, cp_bg_mode;
++static u8 cp_bg_now;                            /* it is for the cue the person is waiting for */
++static u8 cp_bg_cut;                            /* we stopped it ourselves: no failure */
++static u32 cp_bg_from, cp_drain;                /* sectors ahead when it began; what a whole slot costs */
+ static u32 cp_meta_spare[CP_META_BYTES / 4u];
+ 
+ /* Asked for by the key task */
+ static volatile u8 cp_sel;                      /* the cue shown */
+ static volatile s8 cp_dir = 1;                  /* the last turn: its neighbour is loaded too */
+ static volatile u8 cp_req;                      /* 1 + the cue to play, 0 = none */
++static volatile u8 cp_open;                     /* the list is on the display */
++static u32 cp_rest = 0xFFFFFFFFu, cp_rest_at;   /* the cue the knob rests on, and since when */
+ #define CP_PRESSES          10u
+ static u32 cp_pressed;
+ static u8 cp_play_down;                        /* our press is in the key words */
+@@ -461,12 +466,12 @@
+     return -1;
+ }
+ 
+-/* Between two jobs of the reader? */
+-static int cp_reader_idle(void)
++/* Stock plays and only reads ahead: no search, no load, nothing asked for. */
++static int cp_reader_calm(void)
+ {
+     u32 a = CP_AUDIO, m = CP_MODE, s = CP_SUB;
+ 
+-    if (CP_REQUEST || CP_DEC_STATUS != 1u || cp_bg || C350_AUDIO_ALT_FILL || C350_AUDIO_CD_MODE)
++    if (CP_REQUEST || cp_bg || C350_AUDIO_ALT_FILL || C350_AUDIO_CD_MODE)
+         return 0;
+     if (a == 3u)
+         return m == 0 && (s == 0x10u || s == 0x11u);
+@@ -475,6 +480,64 @@
+     return 0;
+ }
+ 
++/* Between two jobs of the reader? */
++static int cp_reader_idle(void)
++{
++    return CP_DEC_STATUS == 1u && cp_reader_calm();
++}
++
++/* Stock's own "wait for the reader" step, so it asks for nothing meanwhile */
++static u8 cp_wait_step(void)
++{
++    return CP_MODE == 1u ? 0x27u : CP_AUDIO == 3u ? 0x12u : 0x11u;
++}
++
++/* Taking the reader from a read-ahead that runs. Stock starts the next one as
++ * soon as the last has stopped, and on a busy processor it always gets there
++ * first, so it is kept waiting from the moment we ask. */
++static u8 cp_hold, cp_hold_used, cp_hold_mode, cp_hold_sub, cp_hold_step;
++static u32 cp_hold_since;
++
++static void cp_let_go(void)
++{
++    if (cp_hold && CP_MODE == cp_hold_mode && CP_SUB == cp_hold_step)
++        CP_SUB = cp_hold_sub;                   /* else stock has moved on by itself */
++    cp_hold = 0;
++}
++
++/* 1 = the reader is free for us in this pass. Call it again on every pass until
++ * then; cue_points_tick lets go when nobody does. */
++static int cp_take_reader(void)
++{
++    u32 sr;
++
++    if (cp_hold) {
++        if (CP_DEC_STATUS == 1u || C350_TICK_MS - cp_hold_since > 1000u ||
++            CP_MODE != cp_hold_mode || CP_SUB != cp_hold_step)
++            cp_let_go();
++        else
++            cp_hold_used = 1;
++    }
++    if (cp_hold)
++        return 0;
++    if (cp_reader_idle())
++        return 1;
++    if (CP_DONE || !cp_reader_calm())
++        return 0;
++    sr = c350_irq_save();
++    if (CP_DEC_STATUS == 5u) {
++        CP_DEC_STATUS = 2u;
++        cp_hold = cp_hold_used = 1;
++        cp_hold_mode = CP_MODE;
++        cp_hold_sub = CP_SUB;
++        CP_SUB = cp_hold_step = cp_wait_step();
++        cp_hold_since = C350_TICK_MS;
++        cue_points_stops++;
++    }
++    c350_irq_restore(sr);
++    return 0;
++}
++
+ static void cp_ring_copy(u32 ring, u32 slot, u32 n, int to_ring)
+ {
+     u32 done = 0;
+@@ -548,6 +611,19 @@
+ /* ---- DjControlTask: loading ---- */
+ /* The number the reader knows the playing track by, from the newest sector of the
+  * ring. The last job has it too, but not when that was a back-fill (0). */
++/* How much of the music, in sectors, has to be read ahead before a cue may use
++ * the reader. A cue in the background waits until there is plenty. The cue the
++ * person waits for doesn't: on a busy processor (320 kbit/s, fast, MASTER TEMPO)
++ * "plenty" can take half a minute. It needs what the music uses up meanwhile,
++ * which the last load has shown (cp_drain), on top of the 2 s at which stock
++ * takes the reader back. */
++#define CP_AHEAD_START      600u
++#define CP_AHEAD_STOP       250u
++#define CP_AHEAD_STOCK      150u
++#define CP_DRAIN_FIRST      100u
++#define CP_DRAIN_MAX        300u
++#define CP_SETTLE_MS        120u                /* the knob rests on a cue */
++
+ static u32 cp_ring_track(void)
+ {
+     u32 t = C350_U32(CP_RING_META + cp_mod((s32)C350_RING_WRITE_INDEX - 1) * CP_META_BYTES + 8u) & 0xFFFFu;
+@@ -555,7 +631,7 @@
+     return t == 0xFFFFu ? 0u : t;
+ }
+ 
+-static void cp_bg_start(u32 slot)
++static void cp_bg_start(u32 slot, int now)
+ {
+     u32 f = cp_slot[slot].frame;
+ 
+@@ -563,6 +639,9 @@
+     cp_bg_words = 0;
+     cp_bg_metas = 0;
+     cp_bg_since = C350_TICK_MS;
++    cp_bg_now = (u8)now;
++    cp_bg_from = CP_AHEAD;
++    cp_bg_cut = 0;
+     cp_bg = (u8)(slot + 1u);
+     C350_U16(CP_JOB + 0x14) = (u16)cp_ring_track();
+     CP_JOB_KIND = 4u;
+@@ -575,10 +654,8 @@
+     CP_DONE = 0;
+     CP_RESEEK = 1u;                 /* the decoder has to go back to the write index */
+     CP_REQUEST = 1u;
+-    /* Stock's own "wait for the reader" step, so it asks for nothing meanwhile */
+     cp_bg_mode = CP_MODE;
+-    cp_bg_sub = cp_bg_mode == 1u ? 0x27u : CP_AUDIO == 3u ? 0x12u : 0x11u;
+-    CP_SUB = cp_bg_sub;
++    CP_SUB = cp_bg_sub = cp_wait_step();
+ }
+ 
+ static void cp_bg_end(void)
+@@ -588,6 +665,14 @@
+     cp_bg = 0;
+     if (slot >= CP_SLOTS)
+         return;
++    k = cp_bg_words / (C350_PCM_SECTOR_BYTES / 4u);
++    if (k >= CP_MIN_SECTORS / 2u) {
++        cp_drain = (cp_bg_from > CP_AHEAD ? cp_bg_from - CP_AHEAD : 0) * CP_SECTORS / k;
++        if (cp_drain > CP_DRAIN_MAX)
++            cp_drain = CP_DRAIN_MAX;
++        else if (cp_bg_now)
++            cp_bg_cut = 1;                      /* it began too early; the next one won't */
++    }
+     if (cp_bg_words >= cp_slot[slot].sectors * (C350_PCM_SECTOR_BYTES / 4u)) {
+         if (cp_vbr) {
+             /* stock also noted a grid BPM for ring sectors 0.. on the way */
+@@ -605,6 +690,8 @@
+         }
+         cp_slot[slot].state = SL_READY;
+         cue_points_loads++;
++    } else if (cp_bg_cut) {
++        cp_slot[slot].state = SL_EMPTY;
+     } else {
+         cue_points_lost++;
+         cp_slot[slot].state = ++cp_slot[slot].tries >= 4u ? SL_BAD : SL_EMPTY;
+@@ -617,6 +704,14 @@
+     return c350_ring_sector_to_frame((int)cp_mod((s32)C350_RING_WRITE_INDEX - 1)) + 8u >= C350_TRACK_LENGTH;
+ }
+ 
++static void cp_bg_cancel(void)
++{
++    if (CP_JOB_MARK == CP_MARK && CP_DEC_STATUS == 5u) {
++        cp_bg_cut = 1;
++        CP_DEC_STATUS = 2u;
++    }
++}
++
+ static void cp_bg_watch(void)
+ {
+     if (CP_JOB_MARK != CP_MARK) {               /* stock took the reader (CUE, a search, a new track) */
+@@ -625,7 +720,7 @@
+         if (C350_TICK_MS - cp_bg_since > 5000u)
+             CP_DEC_STATUS = 2u;                 /* not even begun */
+     } else if (CP_DEC_STATUS == 5u) {           /* begun: the wait is over, the decode goes on */
+-        if ((CP_AHEAD < 250u && !cp_ring_ends()) || C350_TICK_MS - cp_bg_since > 5000u)
++        if ((!cp_bg_now && CP_AHEAD < CP_AHEAD_STOP && !cp_ring_ends()) || C350_TICK_MS - cp_bg_since > 5000u)
+             CP_DEC_STATUS = 2u;
+     } else if (CP_DEC_STATUS == 1u) {
+         CP_JOB_MARK = 0;
+@@ -633,10 +728,10 @@
+     }
+ }
+ 
+-/* Get cue i ready. 1 = it can be reached now. */
+-static int cp_prepare(u32 i, u32 keep)
++/* Get cue i ready; now = the person waits for it. 1 = it can be reached now. */
++static int cp_prepare(u32 i, u32 keep, int now)
+ {
+-    u32 frame = cp_cue_block(i) / C350_BLOCKS_PER_FRAME, n = cp_want(frame), s, at;
++    u32 frame = cp_cue_block(i) / C350_BLOCKS_PER_FRAME, n = cp_want(frame), s, at, need;
+     int have = cp_find_slot(frame);
+ 
+     if (n == 0)
+@@ -645,8 +740,11 @@
+         return 1;
+     if (have >= 0 && (cp_slot[have].state == SL_LOADING || cp_slot[have].state == SL_BAD))
+         return 0;
+-    if (cp_bg)
++    if (cp_bg) {
++        if (now)
++            cp_bg_cancel();                     /* another cue's: this one comes first */
+         return cp_in_ring(frame, n, &at);
++    }
+     for (s = 0; s < CP_SLOTS; s++)
+         if (cp_slot[s].state == SL_EMPTY || cp_slot[s].frame != keep)
+             break;
+@@ -663,9 +761,11 @@
+         cue_points_copies++;
+         return 1;
+     }
+-    if (cp_reader_idle() && !CP_DONE && (CP_AHEAD >= 600u || cp_ring_ends()) &&
+-        cp_ring_track() != 0)
+-        cp_bg_start(s);
++    need = !now ? CP_AHEAD_START : CP_AHEAD_STOCK + cp_drain + (cp_hold ? 8u : 20u);
++    if ((CP_AHEAD < need && !cp_ring_ends()) || cp_ring_track() == 0)
++        return 0;
++    if ((now ? cp_take_reader() : cp_reader_idle()) && !CP_DONE)
++        cp_bg_start(s, now);
+     return 0;
+ }
+ 
+@@ -805,7 +905,7 @@
+         cp_finish(PH_END);
+         return;
+     }
+-    ready = cp_prepare(i, 0xFFFFFFFFu);
++    ready = cp_prepare(i, 0xFFFFFFFFu, 1);
+     slot = cp_find_slot(frame);
+     if (slot >= 0 && cp_slot[slot].state == SL_BAD) {
+         cp_finish(PH_NONE);
+@@ -851,16 +951,11 @@
+     if (slot < 0 || cp_slot[slot].state != SL_READY)
+         return;
+     if (cp_bg) {                                /* the neighbour's decode: this comes first */
+-        CP_DEC_STATUS = 2u;
++        cp_bg_cancel();
+         return;
+     }
+-    if (!cp_reader_idle()) {                    /* stop the read-ahead of the old place */
+-        if (CP_DEC_STATUS == 5u) {
+-            CP_DEC_STATUS = 2u;
+-            cue_points_stops++;
+-        }
++    if (!cp_take_reader())                      /* stop the read-ahead of the old place */
+         return;
+-    }
+     if (!cp_slot_jump((u32)slot, block + late))
+         return;
+     cp_hush_off(0);                             /* the ring's old audio is given up */
+@@ -879,6 +974,8 @@
+ {
+     u32 s;
+ 
++    cp_let_go();
++    cp_drain = CP_DRAIN_FIRST;
+     cp_hushed = 0;                              /* another track fills the ring anew */
+     cue_points_n = 0;
+     cue_points_ready = 0;
+@@ -897,7 +994,8 @@
+ int cue_points_tick(u32 ctx, u32 id)
+ {
+     int r = CP_GRID_LOAD(ctx, id);
+-    u32 key, i, j, n, at, ready;
++    u32 key, i, j, n, at, ready, st = C350_PLAYER_STATE;
++    int now;
+ 
+     if (!cue_points_on)
+         return r;
+@@ -919,20 +1017,29 @@
+     n = cue_points_n;
+     if (n == 0)
+         return r;
++    cp_hold_used = 0;
+     if (cp_req) {
+         cp_jump_step();
+     } else {
+         i = cp_sel;
+         j = i + (u32)(s32)cp_dir;
++        if (i != cp_rest) {
++            cp_rest = i;
++            cp_rest_at = C350_TICK_MS;
++        }
++        now = cp_open && C350_TICK_MS - cp_rest_at >= CP_SETTLE_MS && !C350_LOOP_ACTIVE &&
++            (st == C350_STATE_PLAYING || st == C350_STATE_PAUSED_CDJ || st == C350_STATE_CUED);
+         if (i < n) {
+             u32 f = cp_cue_block(i) / C350_BLOCKS_PER_FRAME;
+ 
+-            (void)cp_prepare(i, 0xFFFFFFFFu);
++            (void)cp_prepare(i, 0xFFFFFFFFu, now);
+             at = (u32)cp_find_slot(f);
+             if (j < n && at < CP_SLOTS && (cp_slot[at].state == SL_READY || cp_slot[at].state == SL_BAD))
+-                (void)cp_prepare(j, f);
++                (void)cp_prepare(j, f, 0);
+         }
+     }
++    if (cp_hold && !cp_hold_used)
++        cp_let_go();                            /* the person let go of BPM LOCK */
+     ready = 0;
+     for (i = 0; i < n; i++) {
+         u32 f = cp_cue_block(i) / C350_BLOCKS_PER_FRAME;
+@@ -951,7 +1058,6 @@
+ #define CP_PRESS_MS         100u
+ #define CP_ROW1_CHARS       12u     /* row 1 shows one character less than row 2 */
+ 
+-static u8 cp_open;              /* the list is on the display */
+ static u8 cp_used;              /* this hold of BPM LOCK was for a cue: no tap */
+ static u8 cp_held;
+ static u8 cp_push_down;         /* the push was ours: hide it until it is released */

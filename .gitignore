@@ -1,0 +1,11 @@
+*.UPD
+*.upd
+__pycache__/
+*.pyc
+.DS_Store
+*.mp3
+*.wav
+*.flac
+*.pdb
+Installers/CDJ-350 Tester/results/
+Installers/CDJ-350 Updater/results/

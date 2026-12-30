@@ -1,0 +1,5 @@
+{"device_name":"CUES","playlist":"Cues","tracks":[
+{"title":"Aria Eight","bpm":128,"first_downbeat":0.35,"bars":128,"key":"Am","rating":4,"memory_cues":[3,40],"hot_cues":[1,9,17,33,49,65,97,113]},
+{"title":"Bongo Three","bpm":100,"first_downbeat":0.5,"bars":64,"key":"Fm","rating":2,"memory_cues":[5,21],"hot_cues":[9,25,41]},
+{"title":"Cold Memory","bpm":174,"first_downbeat":0.5,"bars":96,"key":"C","rating":5,"memory_cues":[9,33,65,[70,2.5]]},
+{"title":"Dub None","bpm":120,"first_downbeat":0.4,"bars":48,"key":"Em","rating":3}]}

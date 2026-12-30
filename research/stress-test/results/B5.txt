@@ -1,0 +1,15 @@
+list    Big          ]     M320 a      
+load    Big          ]     M320 b      
+@16058   1021 ms mt           state 3 ahead 1.0 s speed 1.000  {}
+@16467   1430 ms range:1      state 3 ahead 0.9 s speed 1.000  {}
+@17986   2949 ms fader:0      state 3 ahead 0.2 s speed 1.160  {'jumps': 1, 'late': 11, 'hops': 22, 'plain': 467, 'nodata': 10}
+@26014  10977 ms idle:8       state 3 ahead 0.2 s speed 1.160  {'starts': 2, 'underruns': 1, 'hops': 273, 'plain': 68, 'nodata': 145}
+@28618  13588 ms loop         state 3 ahead 0.9 s speed 1.160  {'hops': 66, 'nodata': 38}
+@33394  18358 ms resize       state 3 ahead 0.5 s speed 1.160  {'starts': 1, 'underruns': 1, 'hops': 174, 'plain': 39, 'nodata': 85}
+@34297  19260 ms exit         state 3 ahead 0.2 s speed 1.160  {'underruns': 1, 'hops': 36, 'plain': 11, 'nodata': 30}
+@35619  20584 ms list         state 3 ahead 0.6 s speed 1.160  {'starts': 1, 'hops': 31, 'plain': 28, 'nodata': 14}
+@40187  25150 ms sort         state 3 ahead 0.7 s speed 1.160  {'starts': 2, 'underruns': 2, 'hops': 140, 'plain': 79, 'nodata': 89}
+@42448  27412 ms scroll       state 3 ahead 0.4 s speed 1.160  {'hops': 89, 'nodata': 38}
+@44231  29195 ms jump         state 3 ahead 2.8 s speed 1.160  {'underruns': 1, 'jumps': 2, 'late': 16, 'hops': 55, 'plain': 667, 'nodata': 23}
+text    Big          ]     M320 b      
+sound 29.5 s, gaps of 20+ equal samples: 14 [(np.float64(0.0), np.int64(9963)), (np.float64(3.09), np.int64(43944)), (np.float64(5.16), np.int64(39874)), (np.float64(7.12), np.int64(38846)), (np.float64(9.02), np.int64(43635)), (np.float64(11.08), np.int64(39513)), (np.float64(12.98), np.int64(38738)), (np.float64(14.9), np.int64(38384)), (np.float64(16.81), np.int64(51992)), (np.float64(19.1), np.int64(53666)), (np.float64(21.4), np.int64(51166)), (np.float64(23.66), np.int64(54428))]

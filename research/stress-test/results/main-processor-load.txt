@@ -1,0 +1,53 @@
+== A
+step        | per cent of 200 MHz: mean total (stretch, feeder, other) at normal / slow memory | busiest 1 s, busiest 20 ms stretch+feeder | feeder worst us
+range:2     |  64 ( 0  2  61) 1s  64 rt20   3 fw   63  |   88 ( 0  4  84) 1s  88 rt20   6 fw  119
+fader:b0    |  91 (13  2  76) 1s 126 rt20 112 fw   75  |  125 (16  4 104) 1s 171 rt20 152 fw  142
+idle:8      |  44 (18  2  24) 1s 125 rt20  49 fw   72  |   63 (24  4  35) 1s 169 rt20  66 fw  136
+loop        |  37 (19  4  15) 1s  39 rt20  46 fw  112  |   56 (24  7  25) 1s  60 rt20  64 fw  213
+resize      |  37 (20  3  14) 1s  40 rt20 134 fw  127  |   55 (26  6  23) 1s  58 rt20 178 fw  239
+exit        |  34 (19  2  13) 1s  34 rt20  44 fw   75  |   49 (24  4  21) 1s  49 rt20  60 fw  140
+list        |  33 (18  2  13) 1s  33 rt20  46 fw   68  |   48 (23  4  21) 1s  49 rt20  62 fw  128
+sort        |  77 (18  2  56) 1s 158 rt20  46 fw   76  |  109 (24  4  81) 1s 218 rt20  63 fw  143
+scroll      |  44 (18  2  23) 1s  44 rt20  46 fw   70  |   63 (24  4  36) 1s  64 rt20  63 fw  131
+jump        |  89 (21  2  65) 1s 130 rt20 140 fw   73  |  121 (27  4  90) 1s 176 rt20 184 fw  139
+== B
+step        | per cent of 200 MHz: mean total (stretch, feeder, other) at normal / slow memory | busiest 1 s, busiest 20 ms stretch+feeder | feeder worst us
+range:1     |  91 ( 0  2  88) 1s  91 rt20   3 fw   64  |  123 ( 0  4 119) 1s 123 rt20   6 fw  120
+fader:0     |  94 (16  2  76) 1s 135 rt20 133 fw   75  |  129 (20  4 104) 1s 183 rt20 177 fw  142
+idle:8      |  60 (22  2  35) 1s 128 rt20  53 fw   74  |   83 (29  4  50) 1s 174 rt20  72 fw  140
+loop        |  41 (22  4  15) 1s  43 rt20  53 fw  113  |   61 (29  7  25) 1s  65 rt20  72 fw  214
+resize      |  41 (24  3  14) 1s  45 rt20 155 fw  134  |   60 (31  6  23) 1s  66 rt20 204 fw  253
+exit        |  94 (24  2  67) 1s  94 rt20 148 fw   73  |  128 (31  5  93) 1s 128 rt20 195 fw  138
+list        |  70 (22  2  46) 1s  81 rt20  47 fw   75  |   98 (29  4  65) 1s 111 rt20  66 fw  142
+sort        |  81 (22  2  56) 1s 163 rt20  54 fw   74  |  115 (29  4  82) 1s 224 rt20  73 fw  140
+scroll      |  91 (23  2  66) 1s 136 rt20  54 fw   76  |  125 (29  5  92) 1s 184 rt20  74 fw  143
+jump        |  92 (25  2  65) 1s 132 rt20 156 fw   74  |  127 (32  4  90) 1s 179 rt20 205 fw  140
+== C
+step        | per cent of 200 MHz: mean total (stretch, feeder, other) at normal / slow memory | busiest 1 s, busiest 20 ms stretch+feeder | feeder worst us
+range:1     |  13 ( 0  2  11) 1s  13 rt20   2 fw   50  |   21 ( 0  3  18) 1s  21 rt20   3 fw   92
+fader:0     |  81 (15  2  64) 1s 115 rt20 133 fw   72  |  116 (20  4  92) 1s 163 rt20 177 fw  136
+idle:8      |  51 (22  2  26) 1s  95 rt20  54 fw   75  |   74 (29  4  41) 1s 137 rt20  72 fw  141
+loop        |  41 (22  4  15) 1s  43 rt20  54 fw  121  |   61 (29  7  26) 1s  65 rt20  74 fw  228
+resize      |  41 (24  3  14) 1s  44 rt20 152 fw  128  |   60 (31  6  23) 1s  64 rt20 201 fw  240
+exit        |  38 (23  2  13) 1s  38 rt20  50 fw   91  |   55 (30  4  21) 1s  55 rt20  68 fw  170
+list        |  81 (23  2  56) 1s  94 rt20  53 fw   74  |  117 (30  4  83) 1s 136 rt20  73 fw  139
+sort        |  73 (22  2  49) 1s 129 rt20  51 fw   74  |  106 (29  4  73) 1s 186 rt20  70 fw  140
+scroll      |  75 (23  2  50) 1s 104 rt20  53 fw   74  |  108 (29  4  74) 1s 150 rt20  72 fw  140
+jump        |  40 (25  2  13) 1s  42 rt20 154 fw   68  |   58 (33  4  22) 1s  61 rt20 202 fw  129
+== D
+step        | per cent of 200 MHz: mean total (stretch, feeder, other) at normal / slow memory | busiest 1 s, busiest 20 ms stretch+feeder | feeder worst us
+range:2     |  13 ( 0  2  11) 1s  13 rt20   2 fw   50  |   21 ( 0  3  18) 1s  21 rt20   4 fw   92
+fader:b0    |  78 (13  2  63) 1s 104 rt20 118 fw   67  |  112 (16  4  92) 1s 148 rt20 158 fw  127
+idle:8      |  40 (18  2  19) 1s  90 rt20  46 fw   72  |   58 (24  4  30) 1s 130 rt20  62 fw  135
+loop        |  37 (19  4  15) 1s  39 rt20  43 fw  111  |   56 (24  7  25) 1s  60 rt20  60 fw  210
+resize      |  37 (20  3  14) 1s  39 rt20 136 fw  138  |   55 (26  6  23) 1s  58 rt20 181 fw  262
+exit        |  33 (19  2  13) 1s  33 rt20  39 fw   69  |   49 (24  4  21) 1s  49 rt20  55 fw  128
+list        |  33 (18  2  13) 1s  33 rt20  39 fw   70  |   49 (23  4  22) 1s  49 rt20  54 fw  131
+sort        |  69 (18  2  49) 1s 125 rt20  47 fw   77  |  101 (24  4  73) 1s 181 rt20  65 fw  146
+scroll      |  44 (19  2  23) 1s  44 rt20  44 fw   68  |   64 (24  4  36) 1s  64 rt20  61 fw  128
+jump        |  68 (21  2  45) 1s  94 rt20 136 fw   71  |   99 (27  4  68) 1s 136 rt20 180 fw  135
+== S1
+step        | per cent of 200 MHz: mean total (stretch, feeder, other) at normal / slow memory | busiest 1 s, busiest 20 ms stretch+feeder | feeder worst us
+range:1     |  78 ( 0  2  76) 1s  78 rt20   3 fw   51  |  107 ( 0  3 104) 1s 107 rt20   5 fw   96
+fader:0     |  78 ( 0  2  76) 1s 112 rt20   3 fw   57  |  107 ( 0  3 104) 1s 152 rt20   6 fw  106
+idle:8      |  35 ( 0  2  34) 1s 106 rt20   3 fw   56  |   50 ( 0  3  47) 1s 145 rt20   6 fw  104

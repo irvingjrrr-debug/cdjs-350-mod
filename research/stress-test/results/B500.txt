@@ -1,0 +1,14 @@
+list    Big          ]     M320 a      
+load    Big          ]     M320 b      
+@15372   1003 ms mt           state 3 ahead 13.0 s speed 1.000  {}
+@15786   1417 ms range:1      state 3 ahead 12.6 s speed 1.000  {}
+@17294   2925 ms fader:0      state 3 ahead 14.9 s speed 1.160  {'starts': 1, 'jumps': 1, 'hops': 63, 'plain': 31}
+@21299   6930 ms idle:4       state 3 ahead 14.3 s speed 1.160  {'hops': 262}
+@23892   9523 ms loop         state 4 ahead 13.1 s speed 1.160  {'hops': 170}
+@28573  14204 ms resize       state 4 ahead 13.3 s speed 1.160  {'starts': 2, 'jumps': 2, 'hops': 306, 'plain': 58}
+@29463  15095 ms exit         state 3 ahead 13.3 s speed 1.160  {'hops': 58}
+@30772  16403 ms list         state 3 ahead 13.4 s speed 1.160  {'hops': 86}
+@35267  20898 ms sort         state 3 ahead 14.5 s speed 1.160  {'hops': 295}
+@37049  22680 ms jump         state 3 ahead 16.5 s speed 1.160  {'starts': 4, 'jumps': 4, 'hops': 113, 'plain': 117}
+text    Big          ]     *M320 b     
+sound 23.0 s, gaps of 20+ equal samples: 0 []
