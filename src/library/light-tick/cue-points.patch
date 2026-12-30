@@ -1,0 +1,23 @@
+--- a/mods/cue_points/cdj350/payload/cue_points.c	2026-12-30 02:06:38.998405925 +0000
++++ b/mods/cue_points/cdj350/payload/cue_points.c	2026-12-30 02:06:39.011847208 +0000
+@@ -732,8 +732,10 @@
+     if (CP_JOB_MARK != CP_MARK) {               /* stock took the reader (CUE, a search, a new track) */
+         cp_bg_end();
+     } else if (CP_MODE == cp_bg_mode && CP_SUB == cp_bg_sub) {
+-        if (C350_TICK_MS - cp_bg_since > 5000u)
+-            CP_DEC_STATUS = 2u;                 /* not even begun */
++        /* Stock still waits. Only a job that runs may be told to stop: an idle
++         * reader would keep the 2, and nobody would find it free again. */
++        if (CP_DEC_STATUS == 5u && C350_TICK_MS - cp_bg_since > 5000u)
++            CP_DEC_STATUS = 2u;
+     } else if (CP_DEC_STATUS == 5u) {           /* begun: the wait is over, the decode goes on */
+         if ((!cp_bg_now && CP_AHEAD < CP_AHEAD_STOP && !cp_ring_ends()) || C350_TICK_MS - cp_bg_since > 5000u)
+             CP_DEC_STATUS = 2u;
+@@ -992,6 +994,7 @@
+     cp_let_go();
+     cp_drain = CP_DRAIN_FIRST;
+     cp_hushed = 0;                              /* another track fills the ring anew */
++    cp_press_play = 0;                          /* and doesn't start by itself */
+     cue_points_n = 0;
+     cue_points_ready = 0;
+     cp_finish(PH_NONE);

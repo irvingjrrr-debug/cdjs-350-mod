@@ -1,0 +1,170 @@
+diff -ru a/mods/browse/cdj350/patch.py e/mods/browse/cdj350/patch.py
+--- a/mods/browse/cdj350/patch.py	2026-12-30 02:28:33.995951250 +0000
++++ b/mods/browse/cdj350/patch.py	2026-12-30 02:53:05.895679061 +0000
+@@ -18,6 +18,8 @@
+ * browse_sort_results: a hook at 0x0C0AFB5A in finish_results 0x0C0AFA30:
+   a USB list whose rows are all tracks gets its index reordered by the rows'
+   BPM or key ID from one pass over a content cursor.
++* browse_known_tracks: pool 0x0C037700 (list compare of 0x0C03767E, which keeps
++  the tracks known by row number): a list in a new order counts as another list.
+ * browse_utility_scroll / _select / _draw: the shared UTILITY list (as
+   quant_loops'), item SORT DEFAULT / BPM / KEY, saved in the mod flags.
+ """
+@@ -48,6 +50,9 @@
+     'browse_sort_cache': _redirect(
+         'Key the USB menu cache by sort order',
+         [0x55D5, 0x7714, 0xD210, 0x420B], 2, 0x0C0B083C, 'browse_track_cache'),
++    'browse_known_tracks': _redirect(
++        'Forget the known tracks of the player\'s list when its order changed',
++        [0xE610, 0xD40F, 0xD219, 0x420B, 0x65C3, 0x2008, 0x8B30], 2, 0x0C0FA384, 'browse_known_tracks'),
+     # finish_results (0x0C0AFA30) is called with bsr: hook its success path
+     # after the index is built and before the rows are numbered from it.
+     # The span is the tick call and the elapsed-time store; r12 holds the
+diff -ru a/mods/browse/cdj350/payload/browse.c e/mods/browse/cdj350/payload/browse.c
+--- a/mods/browse/cdj350/payload/browse.c	2026-12-30 03:03:48.848534959 +0000
++++ b/mods/browse/cdj350/payload/browse.c	2026-12-30 03:03:48.850408968 +0000
+@@ -26,6 +26,7 @@
+ #define DB_USB_DRIVE    3u
+ #define DB_USB_TRACKS   0x0301u                 /* drive 3, rekordbox DB kind 1 */
+ #define IN_BROWSER(sel) (((sel) >> 16 & 0xFFu) == 1u)   /* the list on the display; 2 and 3: the player's own copies */
++#define PLAYER_LIST(sel) (((sel) >> 16 & 0xFFu) == 3u || ((sel) >> 16 & 0xFFu) == 4u)
+ #define CACHE_TITLE_OFF 0x14u                   /* UTF-16 title after a cache entry's track id */
+ #define DB_REQUEST_SPARE_ARG 7u                 /* menu cache key word, zero in USB browse requests */
+ #define DB_ITEM_TRACK   0x04u
+@@ -53,6 +54,7 @@
+ #define STOCK_UNMOUNT       C350_FN(0x0C04CA9C, int, (u32, u32))
+ #define STOCK_MENU_CACHE    C350_FN(0x0C0B083C, int, (u32, u32, u32, volatile u32 *))
+ #define STOCK_TRACK_QUERY   C350_FN(0x0C073C68, u32, (u32, u32, u32, u32, u32, u32))
++#define STOCK_MEMCMP        C350_FN(0x0C0FA384, int, (const void *, const void *, u32))
+ #define STOCK_BROWSE_REDRAW C350_FN(0x0C036902, void, (void))  /* display side: cmd 3 / 0, current level */
+ #define BROWSE_UI_STATE     C350_U32(0x0C9998F0)                /* 4 idle, 2 waiting for a reply */
+ /* The browse client (docs/cdj350.md, "The browser keeps its own window"): source, level, saved place */
+@@ -318,6 +320,42 @@
+ 
+ static void compare_with_loaded(void);
+ 
++/* The player's own copy of the list a track was loaded from (selection
++ * 3 or 4, one per player number) has a cache compare of its own, 0x0C0B10C8, and
++ * that one stops at argument word 5. So the order in word 7 went unseen: after a
++ * SORT change the player looked the picked row up in the old order, and the deck
++ * showed the picked title but played the track that was on that row before. A
++ * copy made in another order is marked empty (request 0), so it is made anew.
++ * With the word 7 that the open list was stored under, stock makes it from that
++ * list at once (0x0C0AFE28), in the order on the display; without it, it asks the
++ * database. */
++#define PLAYER_COPY(cache, player)  C350_U32((cache) + 4180u + 4u * (player))
++#define COPY_REQUEST_OFF            10u
++#define RESULTS_ARG7(r)             C350_U32((r) + 40u)
++
++static volatile u32 copies_renewed;     /* +1 per copy marked empty */
++
++static void renew_copy(u32 cache, u32 selection, u32 request, volatile u32 *arguments)
++{
++    static u32 copy_order[5];
++    u32 player = selection >> 24, order = arguments[DB_REQUEST_SPARE_ARG], copy;
++    u32 r = open_results;
++
++    if (player >= 5u)
++        return;
++    request_now = request & 0xFFFFu;
++    if (is_open_request() && C350_U32(r + RESULTS_MAGIC_OFF) == RESULTS_MAGIC)
++        arguments[DB_REQUEST_SPARE_ARG] = RESULTS_ARG7(r);
++    request_now = 0;
++    if (copy_order[player] == order)
++        return;
++    copy_order[player] = order;
++    copies_renewed++;
++    copy = PLAYER_COPY(cache, player);
++    if (copy && !(copy & 3u))
++        C350_U16(copy + COPY_REQUEST_OFF) = 0;
++}
++
+ int browse_track_cache(u32 cache, u32 selection, u32 request, volatile u32 *arguments)
+ {
+     request_sort = SORT_DEFAULT;
+@@ -338,10 +376,29 @@
+                 track_nonce = (track_nonce + 1u) & 0x7FFu;
+             arguments[DB_REQUEST_SPARE_ARG] |= 0x80000000u | track_nonce << 20;
+         }
++        if (PLAYER_LIST(selection))
++            renew_copy(cache, selection, request, arguments);
+     }
+     return STOCK_MENU_CACHE(cache, selection, request, arguments);
+ }
+ 
++/* Pool 0x0C037700 (read at 0x0C037698): the browser's client keeps the tracks
++ * it knows of the player's list by row number and drops them all when the list
++ * differs (16 bytes: selection, request, arguments). The order is not among them,
++ * so a list in a new order looked the same: the loaded track was found on its old
++ * row, its neighbours never came, and the next pick could hang. */
++int browse_known_tracks(const void *known, const void *list, u32 size)
++{
++    static u32 seen;
++    u32 now = copies_renewed;
++
++    if (now != seen) {
++        seen = now;
++        return 1;
++    }
++    return STOCK_MEMCMP(known, list, size);
++}
++
+ static void sort_id_rows(struct id_row *v, u32 n)
+ {
+     u32 gap, i, j;
+diff -ru a/tests/test_cdj350_browse.py e/tests/test_cdj350_browse.py
+--- a/tests/test_cdj350_browse.py	2026-12-30 03:02:30.116819863 +0000
++++ b/tests/test_cdj350_browse.py	2026-12-30 03:03:48.843404747 +0000
+@@ -45,6 +45,7 @@
+ RESULTS, ROWS, INDEX, DBROWS, HEAP = 0x0F103000, 0x0F103100, 0x0F103300, 0x0F103400, 0x0F104000
+ NEXT_PTR = 0x0F103F00
+ IRQ_RESTORE = 0x0C0BAF6C
++DB_CACHE, COPY = 0x0CD2E10C, 0x0F210000                  # the menu caches, the player's copy of its list
+ CLIENT_PTR, CLIENT = 0x0C991F54, 0x0F200000               # the browser's own window
+ 
+ needs_toolchain = pytest.mark.skipif(not payloadbuild.have_toolchain(), reason="sh-elf toolchain not installed")
+@@ -177,6 +178,9 @@
+     _stub(m, IRQ_RESTORE, "rts\n nop\n")
+     m.add(CLIENT_PTR & ~0xF, bytes(0x20))                 # browse client: none
+     m.add(CLIENT, bytes(0x12000))
++    m.add(DB_CACHE & ~0xF, bytes(0x1100))
++    m.add(COPY, bytes(0x40))
++    m.put32(DB_CACHE + 4180, COPY)
+     return m
+ 
+ 
+@@ -303,7 +307,7 @@
+ def _request(p, m, sort, selection=0x00010301, request=0x1105):
+     m.write(SETTINGS + 0x17, bytes([0x50 | sort << 2]))
+     m.write(ARGS, bytes(32))
+-    _call(p, m, "browse_track_cache", 0x10, selection, request, ARGS)
++    _call(p, m, "browse_track_cache", DB_CACHE, selection, request, ARGS)
+     return m.u32(ARGS + 28)
+ 
+ 
+@@ -649,6 +653,25 @@
+     assert len(_listed(m, turned[1:])) == 5
+ 
+ 
++def test_the_players_copy_after_a_new_order(pk):
++    """It is made anew, from the open list, and the tracks known by row number are dropped once."""
++    m = _filter_mem(pk)
++    _stub(m, 0x0C0FA384, "rts\n mov #0,r0\n")             # memcmp: the same list
++    emptied = lambda: m.u32(COPY + 8) & 0xFFFF == 0
++    _show(pk, m, MIXED)
++    m.put32(RESULTS + 40, 0xABCD)                          # the word the open list is stored under
++    for change, new in ((False, False), (True, True), (False, False)):
++        if change:
++            _call(pk, m, "c350_browse_next_order")
++        m.put32(COPY + 8, 0x01101105)
++        sort = m.read(SETTINGS + 0x17, 1)[0] >> 2 & 3
++        assert _request(pk, m, sort, selection=0x00030301) == 0xABCD
++        assert emptied() == new
++        assert _call(pk, m, "browse_known_tracks", ARGS, ARGS, 16) == int(new)
++    assert _call(pk, m, "browse_known_tracks", ARGS, ARGS, 16) == 0
++    assert _request(pk, m, sort, selection=0x00030301, request=0x1002) != 0xABCD   # another list
++
++
+ def test_marks_for_key_bpm_and_both(pk):
+     m = _filter_mem(pk)
+     _call(pk, m, "browse_tick")

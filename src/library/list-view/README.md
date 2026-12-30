@@ -1,11 +1,11 @@
 # List view
 
-**Status:** in [List view 0.22](../../../builds/list-view-0.22/README.md). **Updated:** 26 December 2026
+**Status:** in [List view 0.22](../../../archived-builds/list-view-0.22/README.md). **Updated:** 26 December 2026
 
 BPM or key in front of list titles, a key-match mark, and sorting on BPM LOCK + DISPLAY.
 
-- `list-view.patch`: the changes to the browse, beat_jump and info_order mods of cdj-850-mods, with unit tests. Apply it after `builds/experimental-0.17/mod-changes.patch` and `src/audio/bass-apart/quant_loops.patch`, on commit cd16c87.
-- `match-filter.patch`: the BPM match mark and the track filter, with unit tests. Apply it after 0.28's recipe lines; it also applies after `../cue-points/cue-first.patch`. In [Cue points 0.29](../../../builds/cue-points-0.29/README.md).
+- `list-view.patch`: the changes to the browse, beat_jump and info_order mods of cdj-850-mods, with unit tests. Apply it after `archived-builds/experimental-0.17/mod-changes.patch` and `src/audio/bass-apart/quant_loops.patch`, on commit cd16c87.
+- `match-filter.patch`: the BPM match mark and the track filter, with unit tests. Apply it after 0.28's recipe lines; it also applies after `../cue-points/cue-first.patch`. In [Cue points 0.29](../../../archived-builds/cue-points-0.29/README.md).
 - `build.sh`: builds the firmware with Bass apart's `build.py`. Its paths belong to the cloud workspace and need changing elsewhere.
 - `tests/`: the emulator scripts that walk through the lists (same remark about paths).
 

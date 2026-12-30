@@ -15,11 +15,15 @@ recipe.txt has one step per line, done from top to bottom:
 
 Nothing outside src/, builds/ and the working folder is written. An existing
 C350MAIN.UPD is never replaced: a change means a new version.
+
+Recipes keep the path a build had when they were written. A build that has moved
+to archived-builds/ since then is found there.
 """
 import contextlib, hashlib, io, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILDS = os.path.join(ROOT, 'builds')
+ARCHIVE = os.path.join(ROOT, 'archived-builds')
 STOCK = os.path.join(BUILDS, 'stock-1.14', 'C350MAIN.UPD')
 STOCK_SHA = 'f3ded5970b11037a50041144a8d36bdb7f54534d001da63bdded05b71679c565'
 # In hq/workspaces, because the compiler can't be built in a path with spaces.
@@ -37,12 +41,15 @@ def stop(text):
 def folder(name):
     if not NAME.fullmatch(name):
         stop('a build is named like cue-points-0.25: lower case, hyphens, and a version that starts with 0.')
-    return os.path.join(BUILDS, name)
+    here, archived = os.path.join(BUILDS, name), os.path.join(ARCHIVE, name)
+    return archived if os.path.isdir(archived) and not os.path.isdir(here) else here
 
 
 def inside(path):
     """The full path of a recipe entry, which must stay in this project."""
     full = os.path.realpath(os.path.join(ROOT, path))
+    if path.startswith('builds/') and not os.path.exists(full):
+        full = os.path.realpath(os.path.join(ARCHIVE, path[len('builds/'):]))
     if not full.startswith(os.path.realpath(ROOT) + os.sep) or not os.path.exists(full):
         stop('not found in this project: ' + path)
     return full
@@ -137,9 +144,9 @@ def cmd_new(name, base):
     if os.path.exists(target):
         stop('builds/%s exists already. Take the next free version.' % name)
     version = NAME.fullmatch(name).group(1)
-    for other in os.listdir(BUILDS):
+    for other in os.listdir(BUILDS) + (os.listdir(ARCHIVE) if os.path.isdir(ARCHIVE) else []):
         if other.endswith('-' + version):
-            stop('version %s is taken by builds/%s' % (version, other))
+            stop('version %s is taken by %s' % (version, other))
     recipe(base)
     os.makedirs(target)
     shutil.copy(os.path.join(origin, 'recipe.txt'), target)

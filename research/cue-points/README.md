@@ -1,6 +1,6 @@
 # Can the CDJ-350 browse and play up to 8 rekordbox cues?
 
-**Status:** answered in the emulator, built into [Cue points 0.29](../../builds/cue-points-0.29/README.md). Not run on a real deck. **Updated:** 26 December 2026
+**Status:** answered in the emulator, built into [Cue points 0.29](../../archived-builds/cue-points-0.29/README.md). Not run on a real deck. **Updated:** 26 December 2026
 
 ## Answer
 
@@ -56,7 +56,7 @@ The deck keeps up to 32 seconds of sound in memory. A cue inside that is reached
 
 ## What it rests on
 
-- Measured in the emulator: see the checks in [Cue points 0.25](../../builds/cue-points-0.25/README.md).
+- Measured in the emulator: see the checks in [Cue points 0.25](../../archived-builds/cue-points-0.25/README.md).
 - Read in the firmware with [Ghidra](../ghidra/README.md): the reader, the key and the display code. Notes for whoever changes it: [src/library/cue-points](../../src/library/cue-points/README.md).
 
 ## Not known yet

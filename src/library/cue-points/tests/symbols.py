@@ -2,7 +2,7 @@ import sys,os,tempfile,json,shutil,contextlib
 sys.path.insert(0,'/mnt/project-files/src'); os.environ['CDJ350_BUILD']='/root/cues'
 import make_firmware as m
 B='/root/b/builds'; shutil.rmtree(B,ignore_errors=True); os.makedirs(B+'/cue-points-0.25'); os.symlink('/mnt/project-files/builds/stock-1.14',B+'/stock-1.14')
-for f in ('README.md','recipe.txt'): shutil.copy('/mnt/project-files/builds/cue-points-0.25/'+f,B+'/cue-points-0.25')
+for f in ('README.md','recipe.txt'): shutil.copy('/mnt/project-files/archived-builds/cue-points-0.25/'+f,B+'/cue-points-0.25')
 m.BUILDS=B; W='/root/b/w25'; shutil.rmtree(W,ignore_errors=True); os.makedirs(W)
 m.tempfile.TemporaryDirectory=lambda:contextlib.nullcontext(W)
 m.folder=lambda n:os.path.join(B,n)

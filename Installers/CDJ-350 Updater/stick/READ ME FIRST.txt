@@ -1,126 +1,77 @@
-CDJ-350 FIRMWARE STICK
-Prepared 26 December 2026
+CDJ-350 TEST STICK
+Prepared 30 December 2026
 
-NOW ON THIS STICK: Original 1.14, Pioneer's own firmware.
-It is the way back from a mod. Keep it on this stick and use a second
-FAT32 stick for the mods, so you can go back without a computer.
+NOW READY TO INSTALL: Original 1.14, Pioneer's own firmware.
+Follow the update schedule: docs/update-guide/index.html in the project
+
+ON THIS STICK
+
+  C350MAIN.UPD      the one version the deck installs. It can't pick from
+                    a list. Now: Original 1.14
+  OTHER VERSIONS    all four versions. The deck ignores this folder
+  Contents, PIONEER two test tracks in the playlist CDJ-350 Tester:
+                    TEST 1 (WAV, 128 BPM) and TEST 2 (FLAC)
+  CDJ-350 GUIDED TEST.txt   lets the test program on the Mac use this stick
 
 
-READ THIS BEFORE YOU START
+BEFORE YOU START
 
 - None of our mods has run on a real CDJ-350 yet. Use a deck you can do
-  without.
-- Boot guard 0.24 and Standard 0.27 have a way back if they don't start
-  (see part 9). It has only been tried in the emulator. Candidate 0.14
-  has no such way back.
-- The deck installs only the one C350MAIN.UPD at the top level of the
-  stick you plug in. It can't pick from a list. The files in the folder
-  OTHER VERSIONS are ignored until you copy one to the top level.
-- Bring a CD and a FAT32 stick with music. This stick has none.
+  without. If you need it in the next days, only check it (stage 1).
+- Boot guard 0.24 and Standard 0.27 have a way back if they don't start.
+  It has only been tried in the emulator. Candidate 0.14 has none.
+- Keep the Mac beside the deck. With this one stick, it has to put 1.14
+  back before you can go back. With a second empty FAT32 stick for the
+  mods, 1.14 can stay here all the time.
+- No exFAT sticks in the deck.
 
 
-1. CHECK THE VERSION
+THE STAGES
 
-   Turn the deck on normally. Hold DISPLAY/UTILITY for at least 1 second.
-   Turn the rotary selector to the right until you see VERSION No.
-   Write the number down: ____________
-   If it is older than 1.14, install Original 1.14 first.
+  1. Check the deck on 1.14
+  2. Candidate 0.14, then back to 1.14
+  3. Boot guard 0.24, rehearse the way back, end on 1.14
+  4. Standard 0.27
 
-   Play a CD and some tracks from USB for a few minutes. Try cue, loops,
-   tempo, MASTER TEMPO and the jog wheel. Note anything already wrong.
-
-
-2. UPDATE
-
-   1. Eject any disc. Turn the deck off. Unplug every USB stick and the
-      computer cable.
-   2. Hold USB and RELOOP/EXIT together and turn the deck on.
-      Use the USB button in the SOURCE SELECT row, not USB STOP.
-      Let go when the update message appears.
-   3. Plug in the stick with the version you want. The update starts by
-      itself.
-   4. The deck should show the old and the new version.
-      The emulator showed only DOWNLOAD, so don't worry if you see just that.
-   5. DO NOT turn it off or unplug the stick. It takes about 70 seconds.
-   6. At COMPLETE, hold the power switch for over 5 seconds to turn it off.
-      Unplug the stick, then turn the deck on normally.
+  On the Mac, open "Test the real CDJ-350" in the Installers folder of the
+  CDJ 350 Mod project. It leads you through all of them.
 
 
-3. REHEARSE WITH THIS STICK
+UPDATE
 
-   Do part 2 with Original 1.14 while the deck already runs 1.14. It should
-   skip the file and still say COMPLETE. This shows that the buttons work
-   and that the deck reads the stick, without changing the firmware.
-
-
-4. TEST CANDIDATE 0.14
-
-   It changes only 3 bytes of Pioneer's firmware and adds no features.
-   Put it on the second stick (see part 8) and do part 2 with that stick.
-
-   [ ] The deck starts. VERSION No. may still say 1.14 with this version.
-   [ ] A CD plays, and so do a WAV and an MP3 from USB.
-   [ ] Cue, loops, tempo, MASTER TEMPO and the jog wheel work as before.
-   [ ] It starts every time when you turn it off and on three times.
+  1. Eject any disc. Turn the deck off. Unplug every USB stick and the
+     computer cable.
+  2. Hold USB and RELOOP/EXIT together and turn the deck on.
+     Use the USB button in the SOURCE SELECT row, not USB STOP.
+     Let go when the update message appears.
+  3. Plug in this stick. The update starts by itself.
+  4. DO NOT turn it off or unplug the stick. It takes about 70 seconds.
+  5. At COMPLETE, hold the power switch for over 5 seconds to turn it off.
+     Unplug the stick, then turn the deck on normally.
+  6. Check the version: hold DISPLAY/UTILITY for a second and turn the
+     selector to "Ver". COMPLETE alone does not prove that it changed.
 
 
-5. GO BACK TO ORIGINAL 1.14
+CHANGE THE VERSION ON THIS STICK
 
-   Repeat part 2 with this stick.
-   The new version should be 1.14. Then check the deck as in part 1.
-   Don't go on until going back has worked.
-
-
-6. REHEARSE THE WAY BACK WITH BOOT GUARD 0.24
-
-   Put Boot guard 0.24 on the second stick (see part 8) and do part 2.
-   Start the deck once and leave it on for 15 seconds.
-   [ ] Turn it on for 3 seconds, then off for 5 seconds. Three times.
-   [ ] Turn it on: E-7024 shows. Turn it off.
-   [ ] Turn it on and wait: it starts normally.
-   [ ] Do the three short starts again. Plug in this stick, hold USB and
-       RELOOP/EXIT, and turn the deck on. DOWNLOAD, then COMPLETE.
-   [ ] The deck starts on Original 1.14 and plays as in part 1.
-   If the deck starts normally where E-7024 should show, the guard doesn't
-   work on your deck. Go back to 1.14 with part 2 and stop there.
+  On the Mac: open "Update CDJ-350" in the Installers folder.
+  On any other computer: open OTHER VERSIONS and copy the C350MAIN.UPD you
+  want to the top level of this stick. Then eject it properly.
 
 
-7. STANDARD 0.27, ONLY AFTER PART 6
+IF SOMETHING GOES WRONG
 
-   Put Standard 0.27 on the second stick (see part 8) and repeat part 2.
-   [ ] VERSION No. shows 0.27.
-   [ ] CD, WAV and MP3 play without dropouts for an hour.
-   [ ] A FLAC plays. E-8305 is a known fault with some FLAC files.
-   [ ] A 4-beat loop stays on the beat for two minutes.
-   [ ] Track info shows BPM, key and rating. Sorting works.
-   [ ] Settings are still there after turning the deck off and on.
-
-
-8. PUT A VERSION ON A STICK
-
-   On your Mac: open "Update CDJ-350" in the Installers folder of the
-   CDJ 350 Mod project, and pick the version and the stick.
-
-   On any other computer: open the folder OTHER VERSIONS on this stick and
-   copy the C350MAIN.UPD you want to the top level of the second stick.
-   Then eject both sticks properly.
-
-   With only this stick, you need a computer beside the deck: put the mod
-   on this stick, update, then put Original 1.14 back on it.
-
-
-9. IF SOMETHING GOES WRONG
-
-- The update stops, or you see E-7024: note the message, then repeat part 2.
+- The update stops, or you see E-7024: note the message, then repeat the
+  update.
 - The deck shows 1.14 > 1.14 when you go back from a mod: it skipped the
   file. On the Mac, pick "s" in the updater.
 - The deck stays dark or freezes at start-up, with 0.24 or 0.27:
-   1. Turn it on for 3 seconds, then off for 5 seconds. Three times, also
-      if the display stays dark.
-   2. Plug in this stick with Original 1.14.
-   3. Hold USB and RELOOP/EXIT and turn the deck on. Hold until DOWNLOAD
-      shows, then wait for COMPLETE.
-  With any other version, try part 2 once more with Original 1.14.
+   1. Put Original 1.14 on this stick.
+   2. Turn the deck on for 3 seconds, then off for 5 seconds. Three times,
+      also if the display stays dark.
+   3. Plug in this stick. Hold USB and RELOOP/EXIT and turn the deck on.
+      Hold until DOWNLOAD shows, then wait for COMPLETE.
+  With any other version, try the update once more with Original 1.14.
   If the deck doesn't respond, stop. Its flash chip needs rewriting, which
   is work for a repair shop.
 

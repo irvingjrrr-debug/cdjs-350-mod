@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CDJ-350 modding manual</title>
+<meta name="claude:search" content="A manual for modded firmware on a CDJ-350 DJ player: which version has which feature, how to install one from a USB stick, how to go back to the original 1.14, how to recover a deck that no longer starts, and how to use each feature with the deck's buttons. It has drawings of the deck and its display. White chapters are for a real deck, black ones for the emulator only. Also called a user guide, handbook or owner's manual.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f1f23);--ink:light-dark(#141416,#f1f1f3);--soft:light-dark(#55565c,#b9bac1);--line:light-dark(#c3c4ca,#4b4c54);--grey:light-dark(#e6e7ea,#2b2b30);--red:light-dark(#c4180f,#ff7468);--fill:#c4180f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+section,header{padding:clamp(30px,4.5vw,64px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0 0 14px}
+h2{font-size:clamp(27px,3.8vw,36px);line-height:1.12;margin:0 0 12px}
+h3{font-size:20px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}a{color:inherit}
+.dark{background:#141416;color:#f4f4f6;--bg:#141416;--ink:#f4f4f6;--soft:#b9bac1;--line:#45464e;--red:#ff7468;--grey:#232327}
+.grey{background:var(--grey)}
+.top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.top p{font-size:18px}.top small{color:var(--soft);font-size:15px}
+svg{display:block;width:100%;height:auto}
+.deck text{font:600 13.5px Barlow,Arial,sans-serif;fill:#dcdce1;text-anchor:middle}.deck .b{font-size:16px;font-weight:700;fill:#fff}.deck .n{font-size:19px;font-weight:700;fill:#141416}
+nav{display:flex;gap:22px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav a{flex:none;font-weight:600;padding:8px 0;text-decoration:none}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:2}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 52px;align-items:start}
+table{border-collapse:collapse;width:100%;margin:12px 0 0}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--soft);font-size:15px}
+.vers td:not(:first-child),.vers th:not(:first-child){text-align:center;padding-right:0}.vers thead th{font-size:19px;color:var(--ink);font-weight:700}.y{color:var(--red)}.no{color:var(--soft)}
+.vers th:last-child,.vers td:last-child{background:#141416;color:#f4f4f6}.vers td:last-child .y{color:#ff7468}.vers td:last-child .no{color:#b9bac1}
+ol.n{margin:10px 0 0;padding:0;list-style:none;counter-reset:n}
+ol.n li{counter-increment:n;display:grid;grid-template-columns:36px minmax(0,1fr);padding:9px 0;border-top:1px solid var(--line)}
+ol.n li::before{content:counter(n);font-weight:700;font-size:22px;line-height:1.15;color:var(--red)}
+ul{margin:8px 0 12px;padding-left:20px;max-width:68ch}li{margin:4px 0}ol.n li{margin:0}
+figure{margin:0}.lcd{max-width:340px}.lcd+.lcd{margin-top:14px}figcaption{font-size:15px;color:var(--soft);margin-top:6px;line-height:1.4}
+.shot img{display:block;width:100%;height:auto;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:16px 24px;margin:16px 0}.row .lcd{flex:1 1 220px}.row .lcd+.lcd{margin:0}
+.feat{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px 48px;padding:22px 0;border-top:1px solid var(--line)}.feat:first-of-type{margin-top:16px}
+.stop{background:var(--fill);color:#fff}.stop p:last-child{margin:0}.stop .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 52px}
+.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:18px 0}.path div{background:#141416;color:#f4f4f6;padding:14px}.path b{display:block;font-size:32px;line-height:1.1}.path span{font-size:15px;line-height:1.35;display:block;margin-top:4px}
+kbd{font:600 15px Barlow,Arial,sans-serif;border:1px solid var(--soft);border-radius:4px;padding:1px 7px;white-space:nowrap}
+code{font:15px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.warn{background:var(--fill);color:#fff;padding:12px 14px;margin:12px 0}
+.po{display:none}
+@media(max-width:760px){.top .in,.feat{grid-template-columns:minmax(0,1fr)}.path{grid-template-columns:minmax(0,1fr)}.path div{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center}}
+@media(max-width:600px){table{font-size:15px}.vers{font-size:14px}.vers thead th{font-size:16px}.vers td:first-child{padding-right:6px}
+.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:700}}
+@media print{
+@page{size:A4;margin:15mm 15mm 16mm;@bottom-left{content:"CDJ-350 modding manual";font:9pt Barlow,Arial;color:#55565c}@bottom-right{content:counter(page);font:9pt Barlow,Arial;color:#55565c}}
+@page:first{margin:0;@bottom-left{content:""}@bottom-right{content:""}}
+:root,:root[data-theme]{color-scheme:light}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-size:10.6pt;line-height:1.42}nav,.wo{display:none!important}.po{display:block}
+section{padding:0;margin:0 0 9mm}.pb{break-before:page}.in{max-width:none}
+h1{font-size:34pt}h2{font-size:20pt}h3{font-size:12.5pt}h2,h3{break-after:avoid}
+.top{padding:18mm 17mm;height:297mm;break-after:page}.top .in{display:block}.top p{font-size:13pt;max-width:150mm}.top .deck{width:112mm;margin:9mm auto 0}.top small{font-size:10pt}
+.dark:not(.top){background:none;color:#141416;--bg:#fff;--ink:#141416;--soft:#55565c;--line:#c3c4ca;--red:#c4180f}
+.dark:not(.top) .tag{background:#141416;color:#fff;padding:3mm 4mm;margin-bottom:4mm;max-width:none}
+.warn{padding:2.5mm 3.5mm;break-inside:avoid}.stop,.grey{padding:5mm 6mm}.feat,ol.n li,tr,.lcd,.shot,.path{break-inside:avoid}.feat{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:3mm 9mm;padding:4mm 0}
+.two{grid-template-columns:1fr 1fr;gap:5mm 10mm}.stop .in{grid-template-columns:1fr 1fr}
+ol.n li{padding:1.6mm 0;grid-template-columns:8mm minmax(0,1fr)}ol.n li::before{font-size:14pt}th,td{padding:1.7mm 3mm 1.7mm 0}
+figcaption,th,.path span,code,kbd{font-size:9.5pt}.path b{font-size:20pt}.vers thead th{font-size:12pt}
+.path{grid-template-columns:repeat(5,minmax(0,1fr))}.path div{display:block;padding:3mm}.row{flex-wrap:nowrap;gap:5mm}.row .lcd{flex:1 1 0}
+.ctls{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:7mm}.ctls td{padding:1.2mm 2.5mm 1.2mm 0;font-size:9.8pt;line-height:1.32}.ctls td:nth-child(2){width:31mm}
+.dark .two{margin:3mm 0!important}.shot img{width:68mm}#emulator td{padding:1.15mm 3mm 1.15mm 0;font-size:10pt;line-height:1.33}#emulator td:first-child{white-space:nowrap}#files td,#messages td{padding:1.15mm 3mm 1.15mm 0}
+#files{break-inside:avoid}
+.log td{height:11mm}.lines i{display:block;border-bottom:1px solid #a5a6ad;height:9mm}
+}
+</style></head><body>
+<header class="dark top"><div class="in"><div>
+<h1>CDJ-350 modding manual</h1>
+<p>Install modded firmware from a USB stick, use what it adds, and get back to Pioneer's 1.14.</p>
+<p>For your first session, use only <b>0.14</b>, <b>0.24</b> and <b>0.27</b>, in that order, with <b>1.14</b> ready on a second stick. Everything newer is for the emulator.</p>
+<p>None of these mods has run on a real CDJ-350 yet. What this manual says about them comes from the firmware's code and from the emulator.</p>
+<small>30 December 2026. In red: hold USB and RELOOP/EXIT, then switch on. That starts every update.</small></div>
+{{deck(hot=('usb','reloop','power'), label='The CDJ-350 from above. USB in the SOURCE SELECT row, RELOOP/EXIT and POWER are marked in red.', text=('DOWNLOAD','1.14 → 0.14'))}}
+</div></header>
+<nav aria-label="Chapters"><a href="#versions">Versions</a><a href="#controls">Controls</a><a href="#install">Install</a><a href="#session">First session</a><a href="#recover">Recovery</a><a href="#standard">Using 0.27</a><a href="#emulator">Emulator only</a><a href="#messages">Messages</a><a href="#files">Files</a></nav>
+<main>
+<section class="stop"><div class="in"><div><h3>Before anything else</h3><p>Use a deck you can do without. If a mod stops it from starting and the way back fails too, a repair shop has to rewrite its flash chip.</p></div>
+<div><h3>FAT32 sticks only</h3><p>Never put an exFAT stick in a deck that runs a newer build. Similar code froze a real CDJ-850. 0.14, 0.24 and 0.27 don't have that code, but they can't read exFAT either.</p></div></div></section>
+
+<section id="versions"><div class="in"><h2>Only 0.27 adds features to a real deck for now</h2>
+<p>0.14 and 0.24 play like Pioneer's 1.14. They are there to prove that installing and going back work on your deck.</p>
+{{table(['','1.14','0.14','0.24','0.27','0.31'],[
+['What it is for','the original','first test','rehearse recovery','daily use, once tested','emulator only'],
+['Boot guard, a way back if it doesn\'t start',N,N,Y,Y,Y],
+['Loops that snap to the beat',N,N,N,Y,Y],
+['FLAC files',N,N,N,Y,Y],
+['Exact BPM, key and rating',N,N,N,Y,Y],
+['Sorting and played marks',N,N,N,Y,Y],
+['BPM above 180',N,N,N,Y,Y],
+['Beat jump and loop resize',N,N,N,N,Y],
+['WIDE tempo from USB',N,N,N,N,Y],
+['Cleaner MASTER TEMPO',N,N,N,N,Y],
+['BPM or key in lists, track filter',N,N,N,N,Y],
+['rekordbox cues, waveform',N,N,N,N,Y],
+['exFAT sticks',N,N,N,N,Y]],'vers',False)}}
+<p style="margin-top:14px">Full names: Original 1.14, Candidate 0.14, Boot guard 0.24, Standard guarded 0.27 and Wave view 0.31. Two owners report that the kind of mods in 0.27 work on their CDJ-350s. Their files were not the same as this one.</p>
+</div></section>
+
+<section id="controls" class="grey pb"><div class="in"><h2>BPM LOCK becomes a shift key in the newest build</h2>
+<div class="two ctls">{{deck(numbers={'slot':(1,44,-24),'time':(2,34,0),'display':(3,34,0),'back':(4,-36,0),'select':(5,-46,0),'usb':(6,0,-38),'lock':(7,0,-38),'snext':(8,30,22),'out':(9,-39,0),'reloop':(10,0,38),'div2':(11,38,-14),'range':(12,30,0),'mt':(13,30,0),'tempo':(14,-46,0)}, label='The CDJ-350 from above with numbers 1 to 14 on the controls listed beside it.')}}
+<div>{{table(['','Control','What it does with the mods'],[
+['1','USB port on top','The deck installs firmware from a stick here. The rear port can\'t do that.'],
+['2','TIME MODE','<b>0.31:</b> with BPM LOCK held, waveform on and off'],
+['3','DISPLAY/UTILITY','Tap: track list or track info. Hold for 1 second: UTILITY, with the version and the mods\' settings. <b>0.31:</b> with BPM LOCK held, sorting'],
+['4','BACK','One level up. <b>0.31:</b> with BPM LOCK held, the track filter'],
+['5','SELECT knob','Turn to browse or change the info page, push to load. <b>0.31:</b> with BPM LOCK held, turn and push for cues'],
+['6','USB in SOURCE SELECT','Hold for 1 second to play from the stick. Not the same as USB STOP'],
+['7','BPM LOCK','As before when tapped. <b>0.31:</b> hold it as a shift key'],
+['8','SEARCH','As before. <b>0.31:</b> with BPM LOCK held, beat jump'],
+['9','LOOP IN/CUE, LOOP OUT','<b>0.27:</b> snap to the beat'],
+['10','RELOOP/EXIT','Leave the loop, or go back into it'],
+['11','BEAT LOOP / LOOP DIVIDE','Starts a 4-beat loop. <b>0.31:</b> then halves or doubles it'],
+['12','TEMPO RANGE','±6, ±10, ±16. WIDE is for CDs, and from <b>0.31</b> for USB too'],
+['13','MASTER TEMPO','Keeps the pitch when the speed changes. <b>0.31:</b> a new method'],
+['14','TEMPO','As before']],'ctl')}}</div></div></div></section>
+
+<section id="install" class="pb"><div class="in"><h2>Install a version, or go back to 1.14</h2>
+<p>It's the same procedure both ways. You choose the version by choosing the stick: the deck installs the one <code>C350MAIN.UPD</code> at the top level.</p>
+<div class="two"><div><h3>On the Mac: put the version on a stick</h3>
+{{steps('Plug in a FAT32 stick with one partition. A plain USB 2.0 stick is the safest choice.','Open <b>Update CDJ-350.command</b> in the project\'s Installers folder and type the version the deck shows.','Pick a number: <b>1</b> Candidate 0.14, <b>2</b> Original 1.14, <b>3</b> Boot guard 0.24, <b>4</b> Standard guarded 0.27.','Pick the stick, check its name and size, and type <b>yes</b>. Wait until it says you can unplug it.')}}
+<p style="margin-top:12px"><b>Two sticks are better than one.</b> Keep 1.14 on Test Stick beside the deck and put the mods on the other. With one stick, the Mac has to rewrite it before you can go back.</p></div>
+<div><h3>At the deck: install it</h3>
+{{steps('Eject any disc. Switch the deck off. Unplug every stick and the computer cable.','Hold <b>USB</b> and <b>RELOOP/EXIT</b> and switch on. Let go when <b>DOWNLOAD</b> shows.','Plug the stick into the top port. The update starts by itself.','Wait about 70 seconds. Don\'t switch off or pull the stick.','At <b>COMPLETE</b>, hold POWER for more than 5 seconds to switch off. Unplug the stick and switch on normally.','Leave the deck on for at least 15 seconds, then check the version.')}}</div></div>
+<div class="row">{{lcd('DOWNLOAD','1.14 → 0.14',note='Pioneer\'s guide shows the old and new version. The emulator showed only DOWNLOAD.')}}{{lcd('COMPLETE',note='Also shown when the deck skipped the file, so always check the version.')}}{{lcd('UTILITY','Ver 0.14',note='Hold DISPLAY/UTILITY for 1 second, then turn the knob to the right until Ver. Pioneer\'s manual calls it VERSION No.')}}</div>
+<div class="two"><div><h3>Why a file can be skipped</h3><p>The deck skips a file that has the version it already runs. A version that starts with 0 is always written. So 1.14 goes over every mod in this manual.</p></div>
+<div><h3>If it shows 1.14 → 1.14 while a mod runs</h3><p>Pick <b>s</b> in the updater. It writes the original with another version number. This has not been tried on a deck.</p></div></div></div></section>
+
+<section id="session" class="grey pb"><div class="in"><h2>First session: prove the way back before you add features</h2>
+<div class="path"><div><b>1.14</b><span>Check the deck as it is</span></div><div><b>0.14</b><span>Does installing work?</span></div><div><b>1.14</b><span>Does going back work?</span></div><div><b>0.24</b><span>Does recovery work?</span></div><div><b>0.27</b><span>Try the features</span></div></div>
+<p>Bring Test Stick with 1.14, a second FAT32 stick for the mods, a FAT32 stick with a rekordbox export (a WAV, an MP3 and a FLAC), a CD, and power that nobody will switch off. Tick the steps off in the <a href="../update-guide/index.html">update guide</a>.</p>
+{{table(['Step','What to check','Go on when'],[
+['1. Original 1.14','Version, CD and USB, cue, loops, tempo, MASTER TEMPO, jog wheel. Note anything already wrong. If the deck is older than 1.14, install 1.14 first.','You know how the deck behaves without mods'],
+['2. Candidate 0.14','It changes 3 bytes and adds nothing. Switch it off and on three times, leaving it on for 15 seconds each time.','It starts every time and plays as in step 1'],
+['3. Back to 1.14','Install from Test Stick and check the version.','It shows Ver 1.14 and plays as in step 1'],
+['4. Boot guard 0.24','Rehearse the recovery in the next chapter while the deck still works.','E-7024 showed, and 1.14 came back'],
+['5. Standard guarded 0.27','Try each feature in the chapter Using 0.27, then play for an hour. Don\'t change SORT while a song from that list is loaded, or the wrong song can play.','Keep it, or go back to 1.14']])}}
+<p style="margin-top:14px"><b>Stop at the first step that fails.</b> Go back to 1.14 and write down what the display showed. 0.14 has no boot guard, so if it doesn't start, no known button brings the deck back. With only 3 bytes changed, that is the smallest risk there is to take first.</p></div></section>
+
+<section id="recover" class="pb"><div class="in"><h2>If the deck doesn't start: three short starts, then 1.14</h2>
+<p>This works with <b>0.24</b> and <b>0.27</b>. Their boot guard counts starts that end within 10 seconds. After three, it opens Pioneer's own recovery program, which an update never erases. It worked in the emulator, also with builds broken on purpose.</p>
+<div class="two"><div>{{steps('Switch on, wait 3 seconds, switch off, wait 5 seconds. Do this <b>three times</b>, also if the display stays dark. If POWER doesn\'t switch it off, unplug the power cable.','Plug in the FAT32 stick with Original 1.14.','Hold <b>USB</b> and <b>RELOOP/EXIT</b> and switch on. Keep holding until <b>DOWNLOAD</b> shows.','Wait for <b>COMPLETE</b>. Switch off, unplug the stick and switch on.')}}</div>
+<div>{{lcd('E-7024',note='This shows if you switch on the fourth time without holding the buttons. It\'s the recovery program waiting, not a new fault. Switching off and on once leaves it.')}}</div></div>
+<div class="two" style="margin-top:26px"><div><h3>Rehearse it with 0.24</h3>{{steps('Install 0.24, start the deck and leave it on for 15 seconds.','Do the three short starts.','Switch on without the buttons. <b>E-7024</b> must show. Switch off.','Switch on and wait. The deck starts normally.','Do the three short starts again, then install 1.14 as above.')}}
+<p style="margin-top:12px">If the deck starts normally in step 3, the guard doesn't work on it. Go back to 1.14 and don't install 0.27.</p></div>
+<div><h3>Which way back fits</h3>{{table(['What happened','What to do'],[
+['The deck starts','Install 1.14 the usual way'],
+['The update was cut off, or E-7024 shows','Repeat the update from USB, not from CD'],
+['It freezes while playing','Switch off, take the stick out, switch on'],
+['0.24 or 0.27 doesn\'t start','Three short starts, then 1.14'],
+['0.14 doesn\'t start','Try the usual update with 1.14 once. If nothing happens, stop'],
+['Nothing brings it back','Stop. The flash chip (IC101) needs rewriting, or the MAIN board replacing. That is work for a repair shop']])}}</div></div>
+<p style="margin-top:16px"><b>Don't switch off within 10 seconds of switching on</b> when nothing is wrong. Three times in a row opens the recovery program. Entering update mode three times without updating counts too.</p></div></section>
+
+<section id="standard" class="pb"><div class="in"><h2>Using Standard guarded 0.27</h2>
+<p>Export your tracks from rekordbox to a FAT32 stick. Snapping loops need rekordbox's beat grid, and the info pages, sorting and played marks need its library.</p>
+{{feature('Loops snap to the beat','<p>LOOP IN and LOOP OUT land on the nearest beat, and the loop stays on it. This is on by default.</p>',['Press <b>LOOP IN/CUE</b> and then <b>LOOP OUT</b>. Or press either half of <b>BEAT LOOP</b> for a 4-beat loop.','Press <b>RELOOP/EXIT</b> to leave. Press it again to go back in.','To change the grid, open UTILITY, turn past Ver to <b>QUANTIZE</b> or <b>Q SIZE</b> and push. Q SIZE is 1, 1/2 or 1/4 beat.'],lcd('UTILITY','QUANTIZE   ON')+lcd('UTILITY','Q SIZE      1'))}}
+{{feature('LOOP DIVIDE works as in 1.14','<p>While a loop plays, <b>−</b> repeats the first half of each beat, then the first quarter. <b>+</b> takes that back. The loop\'s length doesn\'t change. It can slip off the beat when you press it, as it does in 1.14.</p>',[])}}
+{{feature('FLAC files from USB','<p>Stereo, 16 or 24 bit, 44.1 or 48 kHz. 24-bit files play as 16 bit. There is nothing to switch on.</p><p><b>E-8305</b> on a FLAC usually means that a tagging program put an ID3 tag in front of the file. Save the file again without ID3 tags.</p>',[])}}
+{{feature('Exact BPM, key and rating','<p>The BPM has two decimals and follows the tempo slider. The key is in Camelot form and moves with the pitch while MASTER TEMPO is off.</p>',['Load a track. If the list shows, tap <b>DISPLAY/UTILITY</b> for the info view.','Turn the knob: title and artist, then BPM and key, then rating, then Pioneer\'s beat display.'],lcd('♪Track One','128.23 8A')+lcd('♪Track One','RATING ****'))}}
+{{feature('Sorting by BPM or key','<p>It works in every track list from a rekordbox stick, playlists included. The deck remembers your choice.</p><p class="warn"><b>Don\'t change SORT while a song from that list is loaded.</b> The next song you load from the list can then be the wrong one: the display shows the title you chose, but the deck plays the song that stood on that row before. This doesn\'t harm the deck.</p>',['With no song from the list loaded, hold <b>DISPLAY/UTILITY</b> for 1 second.','Turn past Ver to <b>SORT</b> and push: DEFAULT, BPM, KEY.','Tap <b>BACK</b> and open the list.'],lcd('UTILITY','SORT   BPM'))}}
+{{feature('Played tracks get a star','<p>After 20 seconds of playing, a <b>*</b> shows in front of the title the next time the list opens. The stars go when you unplug the stick or switch off.</p>',[],lcd('♪*Track One'))}}
+{{feature('BPM above 180','<p>Fast tracks show their real BPM instead of 180.0. BPM LOCK\'s master BPM goes up to 999.</p>',[])}}
+<h3 style="margin-top:20px">Known faults in 0.27</h3><ul><li><b>Wrong song after a SORT change.</b> See Sorting by BPM or key. It was seen in the emulator, and no other way around it has been tested.</li><li>The first pass of a loop set by hand can be slightly off the beat. The passes after it are right.</li><li>FLAC files with an ID3 tag in front stop with E-8305.</li><li>Not tested in this build: MP3, BPM above 180, and settings after a restart. Check these in your session.</li></ul></div></section>
+
+<section id="emulator" class="dark pb"><div class="in"><h2>Emulator only: what comes next</h2>
+<p class="tag"><b>Don't put Wave view 0.31 on a real CDJ-350.</b> It draws on the display from a task the deck needs to start, and changes how the deck reads the stick and plays sound. These features wait until 0.27 has worked on your deck.</p>
+<p>Open it on your Mac with <b>Start a player.command</b> in Installers and pick Wave view 0.31. Listen on the Mac's own speakers or a cable. Over Bluetooth the emulator crackles.</p>
+<div class="two" style="margin:20px 0">{{picture('wave.png','The deck\'s display in the emulator: track title above, a moving waveform below.','Waveform under the title, from the emulator')}}{{picture('phrase.png','The deck\'s display in the emulator: a waveform above, and the phrase name with a countdown below.','Waveform with the current phrase and its bars left. DOWN 0.3 means 3 beats.')}}</div>
+{{table(['Feature','On the deck','What happens'],[
+['Waveform','Hold BPM LOCK, tap TIME MODE','WAVE, WAVE + PHRASE, WAVE OFF. The position bar becomes four beat blocks. Off after every start'],
+['rekordbox cues','Hold BPM LOCK, turn the knob, push','Turning shows up to 8 cues, hot cues first. Pushing plays from the cue, on the next beat with QUANTIZE on'],
+['Beat jump','Hold BPM LOCK, press SEARCH − or +','Jumps back or ahead. In a loop, it moves the whole loop'],
+['Jump size','Hold BPM LOCK, press LOOP DIVIDE − or +','1, 2, 4, 8, 16 or 32 beats. Also in UTILITY as JUMP SIZE'],
+['Loop resize','LOOP DIVIDE − or + in a loop','Halves or doubles the loop, from 1/16 to 32 beats'],
+['Sort','Hold BPM LOCK, tap DISPLAY','SORT OFF, BPM, KEY. The list then shows the BPM or key in front of the title. Don\'t change it while a song from that list is loaded: the same wrong-song fault as in 0.27'],
+['Match marks','Load a track, open a list','<b>=</b> the key fits, <b>:</b> the BPM is within 6%, <b>+</b> both. A * for played comes first'],
+['Track filter','Hold BPM LOCK, tap BACK','FILTER BPM, KEY, BOTH, OFF. Shows only tracks that fit the loaded one'],
+['WIDE tempo','TEMPO RANGE until WIDE','±100% from USB'],
+['MASTER TEMPO','MASTER TEMPO on','New method from −40% to +16%. Pioneer\'s method beyond that and for CDs'],
+['Rear USB port','Hold USB and PC','Opens a drive that a computer offers over the cable. The computer needs extra software'],
+['exFAT sticks','Plug one in','The library opens. The freeze was fixed in 0.31, which is not proven on a deck. Firmware still needs FAT32']])}}
+<div class="row">{{lcd('D 4/8  READY','1:00 Drop',note='Cue list: hot cue D, 8 cues, loaded')}}{{lcd('♪Track One','BJUMP +4',note='Beat jump of 4 beats')}}{{lcd('♪128 Fame',note='List sorted by BPM')}}</div>
+<h3>Keys in the emulator</h3><p>Click the deck window first. Hold <kbd>B</kbd> for BPM LOCK while you tap another key.</p>
+<p style="max-width:none;line-height:2.1"><kbd>U</kbd> USB, hold it &ensp; <kbd>↑ ↓</kbd> knob &ensp; <kbd>Return</kbd> push &ensp; <kbd>Esc</kbd> BACK &ensp; <kbd>Space</kbd> PLAY &ensp; <kbd>M</kbd> DISPLAY/UTILITY &ensp; <kbd>T</kbd> TIME MODE &ensp; <kbd>Q</kbd> LOOP IN &ensp; <kbd>W</kbd> LOOP OUT &ensp; <kbd>E</kbd> RELOOP/EXIT &ensp; <kbd>1</kbd> <kbd>2</kbd> LOOP DIVIDE − + &ensp; <kbd>[</kbd> <kbd>]</kbd> SEARCH − + &ensp; <kbd>P</kbd> TEMPO RANGE &ensp; <kbd>K</kbd> MASTER TEMPO</p></div></section>
+
+<section id="messages"><div class="in"><h2>What the display is telling you</h2>
+<div class="two"><div><h3>On any version</h3>{{table(['Message','Meaning'],[
+['DOWNLOAD','Update mode. Plug in the stick, or wait if it is already in'],
+['COMPLETE','Finished, or skipped because the version was the same'],
+['E-7024','The firmware needs an update from USB. After three short starts it is only the recovery program waiting'],
+['E-8305','The file format isn\'t supported. For a FLAC, look for an ID3 tag'],
+['E-8306','The track is no longer on the stick. Export it again'],
+['NO USB','The deck can\'t read the stick. Use USB 2.0, FAT32, one partition, Master Boot Record'],
+['NO MASTERBPM','BPM LOCK was tapped before a master BPM was set']])}}</div>
+<div><h3>Only on 0.31</h3>{{table(['Message','Meaning'],[
+['LOAD','The cue is being read from the stick. The music plays on'],
+['READY','Push to jump to the cue'],
+['BEAT','Waiting for the next beat'],
+['PLAY','The deck has jumped to the cue'],
+['LOOP','Leave the loop before you jump to a cue'],
+['END','The cue is too close to the end of the track'],
+['NONE ON TRACK','No cues in rekordbox for this track'],
+['BJ: FAR','That part isn\'t in memory yet. Try again or use a smaller jump'],
+['NONE FIT','No track fits the filter, so the whole list shows'],
+['NO TRACK','Load a track before you filter']])}}</div></div></div></section>
+
+<section id="files" class="grey"><div class="in"><h2>Where everything is</h2><p>In the project folder on your Mac, <code>Documents/hq/projects/CDJ 350 Mod</code>:</p>
+{{table(['Folder or file','What it holds'],[
+['Installers/Update CDJ-350.command','Puts a version on a stick'],
+['Installers/Test the real CDJ-350.command','Leads you through the first session on the Mac'],
+['Installers/Start a player.command','Opens the emulated deck with your music'],
+['builds/','The five versions in this manual, each with a README'],
+['archived-builds/','Faulty and replaced versions. Never for a real deck'],
+['docs/first-real-deck-test.md','The full checklist for the first session'],
+['research/recovery/','How the boot guard works, and what a repair shop needs'],
+['docs/manual/','This manual, its PDF and its source']])}}
+<p style="margin-top:14px">The firmware files contain Pioneer's code, so keep them private. The mods in 0.27 and 0.31 build on <a href="https://github.com/FruityLemonade/cdj-850-mods">FruityLemonade's cdj-850-mods</a>. Button names follow Pioneer's CDJ-350 manual. The display drawings use the firmware's texts, and a real display may place them differently.</p></div></section>
+
+<section class="po pb"><h2>Session log</h2>
+{{table(['Version','Time','Seconds to COMPLETE','Version shown','Starts normally','Notes'],[['1.14 as it is']+['']*5,['0.14']+['']*5,['1.14 again']+['']*5,['0.24']+['']*5,['1.14 by recovery']+['']*5,['0.27']+['']*5],'log',False)}}
+<h3 style="margin-top:9mm">Messages and anything that differs from step 1</h3><div class="lines">{{'<i></i>'*13}}</div></section>
+</main></body></html>

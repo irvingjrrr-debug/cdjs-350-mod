@@ -1,6 +1,6 @@
 # Can the CDJ-350's display show a waveform or a phrase counter?
 
-**Status:** answered in the emulator, built into [Wave view 0.30](../../builds/wave-view-0.30/README.md). Not run on a real deck. **Updated:** 29 December 2026
+**Status:** answered in the emulator, built into [Wave view 0.30](../../archived-builds/wave-view-0.30/README.md). Not run on a real deck. **Updated:** 29 December 2026
 
 ## Answer
 

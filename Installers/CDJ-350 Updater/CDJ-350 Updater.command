@@ -27,22 +27,33 @@ fi
 CANDIDATE="candidate-0.14 2f3c4a6a41c351616f1c1347c26e27373e70856af80991d284a65cb8a212dc8b"
 GUARD="boot-guard-0.24 8ac2bc0b5bd3f442edab3920cc59db956c4bc711ecd1effd1f49133d307121e4"
 STANDARD="standard-guarded-0.27 c8cdb279f269bb6b92ace5bd0e1c8177902d77def4c6821316cfc242d7337a3a"
-EXPERIMENTAL="experimental-0.17 e3e03fdd021a6ba3b7d82fa74da3015d3b3279e3799c8f8980e7cd4c848d39d8"
-# Offered separately, with the emulator-only warning.
+# Not offered any more, but it has the boot guard.
 LIST_VIEW="list-view-guarded-0.26 04160c2016f1361c2547ab88bc4cdcc8715fe58abcf1e284febd07505899b5bc"
 # Builds with the boot guard, which opens Pioneer's recovery program after three failed starts.
 GUARDED="$GUARD $STANDARD $LIST_VIEW"
 
-# Builds made for the emulator only, by SHA-256: Bass apart 0.18 to 0.21, List view 0.22
-# and 0.26, In time 0.23.
-EMULATOR_ONLY="
-430cd1295b0c59bd8e3b10465bce46e34583a731fac7a8b2ab7886d4937da778
+# Builds with the exFAT code that froze a real CDJ-850, by SHA-256: 0.16, 0.17, 0.19 to
+# 0.23, 0.25, 0.26, 0.28, 0.29 and 0.30. See research/failed-mods.
+EXFAT_FREEZE="
+1ba513bb8b01a69a9edbcd2470a9b47ed52b5ae5cdddded98c1aef6ac35b56c3
+e3e03fdd021a6ba3b7d82fa74da3015d3b3279e3799c8f8980e7cd4c848d39d8
 ef2c924f5ef8bf431ef3524db8ed84f6ee9ded8713e80060429b26a693583ea5
 2812d6b78bad2cd20a53b4f88e712d3d8361b9827aff98eabbc824103e15af74
 8af92b28cd5f532f47f56652acd977c1a2fa95bbd59edd79b4112bdfa49be9a5
 21e893b150b3512bd288ea2d47b4ad7779f99ec3e91b5599bdf6a5879989d31f
+2a833bd5969bf934b83555a2c8bc937da76c7b6ccba7eb7715799c95ea0237b3
+ffd731448c96f219408182552350ea9b303d3dccfb2af4637cf8f85e391e5fd3
 04160c2016f1361c2547ab88bc4cdcc8715fe58abcf1e284febd07505899b5bc
+d4a788fe3eb2ae6cba7a7efa3f78f9a141399e96d3619403e34d514c7fa3f036
+02fb5fafc4183dfe205fc1a05e860716f4f2c96d33ef6e7429f4435ab1177e1f
+e30870863af864d885778e9aefb0a90dff3b4e95743c1513debfe176fd11282b
+"
+# Other builds made for the emulator only, by SHA-256: Bass apart 0.18, and a file
+# noted as In time 0.23 that differs from the one in its folder.
+EMULATOR_ONLY="
+430cd1295b0c59bd8e3b10465bce46e34583a731fac7a8b2ab7886d4937da778
 092b293c1c22b2f3f13ff0b7914d0bd6cfa468f2534a068aacbbd5362875e532
+d46701c33e726c5f8e1e85e1991e24730b09d696806bca55d5c22bb405634145
 "
 # Later builds are recognised by this sentence in the README.md next to the file.
 EMULATOR_ONLY_NOTE="Do not put this file on a real CDJ-350"
@@ -342,7 +353,7 @@ STEPS
 guarded() { case " $GUARDED " in *" $1 "*) return 0 ;; esac; return 1; }
 
 emulator_only() {   # sha file
-  case $EMULATOR_ONLY in *"$1"*) return 0 ;; esac
+  case $EMULATOR_ONLY$EXFAT_FREEZE in *"$1"*) return 0 ;; esac
   grep -qsF "$EMULATOR_ONLY_NOTE" "$(dirname "$2")/README.md"
 }
 
@@ -386,6 +397,9 @@ install_mod() {   # uses FILE
     say
     say "WARNING: THIS BUILD IS FOR THE EMULATOR ONLY. DO NOT PUT IT ON A REAL PLAYER YET."
     say "It makes deep changes that have never run on a real CDJ-350."
+    case $EXFAT_FREEZE in *"$h"*)
+      say "It has the exFAT code that froze a real CDJ-850 when an exFAT stick was plugged in." ;;
+    esac
     say "Boot guard 0.24 and Standard guarded 0.27 must have worked on your player first."
     say "Press Return to cancel, which is what I advise."
     ask "To go on anyway, type EMULATOR ONLY in capitals: "
@@ -441,33 +455,23 @@ PICK THE FIRMWARE VERSION YOU WANT  (the player shows $PLAYER now)
    4  Standard 0.27       Better loops, FLAC, track info, sorting, with the boot guard.
                           Replaces 0.15
 
-  Later, once 0.27 has worked for a while:
-   5  Experimental 0.17   Also beat jump, loop resize, wide tempo, exFAT.
-                          It has NO boot guard
-
-  None of the mods has run on a real CDJ-350 yet.
-
-  RISKY. Made for the emulator and only tried there. Not before 3 and 4 have worked:
-   6  List view 0.26      0.17 plus BPM or key in lists, key match, a sort button
-                          and the new MASTER TEMPO, with the boot guard.
-                          Replaces 0.22
+  None of the mods has run on a real CDJ-350 yet. Experimental 0.17 and List view 0.26
+  are off this list: they have a fault that can freeze the player with an exFAT stick.
 
    f  Another firmware file
    s  The player skipped the original (it showed 1.14 > 1.14)
    q  Quit
 
 MENU
-  ask "Type 1 to 6, f, s or q: "
+  ask "Type 1 to 4, f, s or q: "
   case $REPLY in
     1) install_build $CANDIDATE ;;
     2) restore_original ;;
     3) install_build $GUARD ;;
     4) install_build $STANDARD ;;
-    5) install_build $EXPERIMENTAL ;;
-    6) install_build $LIST_VIEW ;;
     f|F) install_other ;;
     s|S) restore_forced ;;
     q|Q) exit 0 ;;
-    *) say "Type 1, 2, 3, 4, 5, 6, f, s or q." ;;
+    *) say "Type 1, 2, 3, 4, f, s or q." ;;
   esac
 done

@@ -4,7 +4,7 @@
 
 ## Answer
 
-Yes, by estimate. With [List view 0.22](../../builds/list-view-0.22/README.md) no run at or above a quarter of the emulator's speed had a gap in the sound. All loads below are estimates, because the emulator does not copy a real deck's timing.
+Yes, by estimate. With [List view 0.22](../../archived-builds/list-view-0.22/README.md) no run at or above a quarter of the emulator's speed had a gap in the sound. All loads below are estimates, because the emulator does not copy a real deck's timing.
 
 | | Main processor (SH7263, 200 MHz) | Audio processor (DSP56371, 180 MHz) |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Each run is about 25 to 30 seconds with MASTER TEMPO on and a playlist of 608 tr
 
 ## Cue points: does loading a cue keep up?
 
-Measured on 26 December with [Cue points 0.28](../../builds/cue-points-0.28/README.md) and with the change that goes into 0.29 (`src/library/cue-points/cue-first.patch`). Emulator only, same method and same limits as above.
+Measured on 26 December with [Cue points 0.28](../../archived-builds/cue-points-0.28/README.md) and with the change that goes into 0.29 (`src/library/cue-points/cue-first.patch`). Emulator only, same method and same limits as above.
 
 - **Normal playing costs nothing extra.** MP3 320 kbit/s at +16% with MASTER TEMPO: 60% for 0.28 and for In time 0.23 (84% with slow memory). Stock: 35% (50%).
 - **While cues load and jump the processor is fully busy**, for as long as someone keeps jumping. That work waits for the sound: no run at 16 ns or faster had a gap.

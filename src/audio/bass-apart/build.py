@@ -1,6 +1,6 @@
 """Build a test firmware: the Standard mods, or all of them, plus Bass apart.
 usage: build.py <C350MAIN.UPD 1.14> <cdj-850-mods> <cdj-350-mods> <label> <out.UPD> [standard|experimental]
-For Experimental, apply builds/experimental-0.17/mod-changes.patch to a copy of cdj-850-mods first.
+For Experimental, apply archived-builds/experimental-0.17/mod-changes.patch to a copy of cdj-850-mods first.
 The two repositories stay as they are: the build works on a copy."""
 import hashlib, os, shutil, sys, tempfile
 stock, mods850, mods350, label, out = sys.argv[1:6]

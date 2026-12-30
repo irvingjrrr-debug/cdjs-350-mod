@@ -1,6 +1,6 @@
 # Which XDJ display and workflow features fit the CDJ-350?
 
-**Status:** the first three ideas are built in [List view 0.22](../../builds/list-view-0.22/README.md), emulator only; the rest is on paper. **Updated:** 25 December 2026
+**Status:** the first three ideas are built in [List view 0.22](../../archived-builds/list-view-0.22/README.md), emulator only; the rest is on paper. **Updated:** 25 December 2026
 
 ## Answer
 

@@ -1,6 +1,6 @@
 # Bass apart: MASTER TEMPO on the main processor
 
-**Status:** built as [Bass apart 0.21](../../../builds/bass-apart-0.21/README.md) with all Experimental features, and as [0.18](../../../builds/bass-apart-0.18/README.md) with the Standard ones. Emulator only. **Updated:** 25 December 2026
+**Status:** built as [Bass apart 0.21](../../../archived-builds/bass-apart-0.21/README.md) with all Experimental features, and as [0.18](../../../archived-builds/bass-apart-0.18/README.md) with the Standard ones. Emulator only. **Updated:** 25 December 2026
 
 ## How it works
 
@@ -17,7 +17,7 @@
 | `quant_loops.patch` | a fix for loops set by hand, see below; the feeder code here needs it |
 | `tests/` | the scripts behind the results below; their paths are those of the cloud workspace |
 
-`python3 build.py <stock C350MAIN.UPD> <cdj-850-mods> <cdj-350-mods> <label> <out.UPD> [standard|experimental]`, with `CDJ850_SH_ELF` naming the compiler. Work on a copy of cdj-850-mods: apply `builds/experimental-0.17/mod-changes.patch` (for Experimental), then `quant_loops.patch`, both with `patch -p1`.
+`python3 build.py <stock C350MAIN.UPD> <cdj-850-mods> <cdj-350-mods> <label> <out.UPD> [standard|experimental]`, with `CDJ850_SH_ELF` naming the compiler. Work on a copy of cdj-850-mods: apply `archived-builds/experimental-0.17/mod-changes.patch` (for Experimental), then `quant_loops.patch`, both with `patch -p1`.
 
 ## Results in the emulator, ABBA as a 320 kbit/s MP3
 

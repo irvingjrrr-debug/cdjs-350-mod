@@ -1,6 +1,6 @@
 # Cue points
 
-**Status:** in [Cue points 0.29](../../../builds/cue-points-0.29/README.md), emulator only. **Updated:** 26 December 2026
+**Status:** in [Cue points 0.29](../../../archived-builds/cue-points-0.29/README.md), emulator only. **Updated:** 26 December 2026
 
 Up to 8 rekordbox cues on the browse knob. Why it works this way: [research/cue-points](../../../research/cue-points/README.md).
 

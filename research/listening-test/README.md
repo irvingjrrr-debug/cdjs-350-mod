@@ -31,7 +31,7 @@ A few versions had no stars and are left out of the averages: Pioneer on "Let's 
 | **Bass apart** | 5 | 4 | 4 | 4 | **4.3** |
 | Bungee | 5 | 4 | 4 | 4 | 4.3 |
 
-On ABBA, the owner picked Bass apart as the favourite but still heard some doubled hits. It is now in [a test firmware](../../builds/bass-apart-0.18/README.md) for the emulator.
+On ABBA, the owner picked Bass apart as the favourite but still heard some doubled hits. It is now in [a test firmware](../../archived-builds/bass-apart-0.18/README.md) for the emulator.
 
 ## Time-stretch measurements
 
@@ -69,7 +69,7 @@ The test ran on a cloud computer without a graphics chip, so its times say nothi
 
 ## Player with feedback form
 
-Stretch and stems listening test, private to the owner. Answers are stored in the page, in the collection `answers`, one entry per track and test. Page source and clip script: `player/`.
+Not included, because it plays clips of commercial music.
 
 ## Clips
 

@@ -318,7 +318,7 @@ def stick_warning(folder, player, firmware):
     except (OSError, KeyError, subprocess.CalledProcessError, plistlib.InvalidFileException):
         return
     if player == 'cdj350':
-        fails = exfat and firmware in ('stock-1.14', 'standard-0.15')
+        fails = exfat and firmware in ('stock-1.14', 'boot-guard-0.24', 'standard-guarded-0.27')
     else:
         fails = exfat or gpt
     if fails:

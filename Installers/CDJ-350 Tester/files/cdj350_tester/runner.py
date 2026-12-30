@@ -8,12 +8,15 @@ from .signal import Trace
 MARK = {True: 'PASS', False: 'FAIL', None: 'SKIPPED'}
 
 
-def run(deck, firmware, matcher, say=print, skip=lambda: False):
+def run(deck, firmware, matcher, say=print, skip=lambda: False, again=lambda check, text: False):
     """[(check name, True/False/None, measurement)]. skip() is polled so a
-    person can move on without waiting."""
+    person can move on without waiting. again(check, text) decides whether a
+    failed check is done once more, since a person can press the wrong button."""
     trace, results = Trace(matcher), []
     trace.feed(deck.audio())
-    for check in checks():
+    todo = checks()
+    while todo:
+        check = todo.pop(0)
         # Later Experimental builds have the same functions as the first.
         if firmware.split('-')[0] not in check.firmwares:
             continue
@@ -40,6 +43,9 @@ def run(deck, firmware, matcher, say=print, skip=lambda: False):
                 ok = False
         except RuntimeError as error:
             ok, text = False, str(error)
+        if ok is False and again(check, text):
+            todo.insert(0, check)
+            continue
         results.append((check.name, ok, text))
         say('  %-8s %-24s %s' % (MARK[ok], check.name, text))
     return results

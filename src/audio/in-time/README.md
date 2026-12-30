@@ -1,6 +1,6 @@
 # In time: jumps and loops stay on the beat
 
-**Status:** in [In time 0.23](../../../builds/in-time-0.23/README.md), emulator only. **Updated:** 26 December 2026
+**Status:** in [In time 0.23](../../../archived-builds/in-time-0.23/README.md), emulator only. **Updated:** 26 December 2026
 
 ## The fault
 

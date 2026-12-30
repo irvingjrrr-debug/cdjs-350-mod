@@ -6,7 +6,7 @@
 
 USBdjLink in Experimental 0.16 has wrong addresses for the CDJ-350: one for the FAT cache and two for cache functions. It also tests a "mounted" value for 0, although that value is only ever 1 or 2. The deck therefore lists the drive and never opens it.
 
-[link-c-trial.patch](link-c-trial.patch) corrects these. The fix is in [Experimental 0.17](../../builds/experimental-0.17/README.md); build 0.16 is unchanged.
+[link-c-trial.patch](link-c-trial.patch) corrects these. The fix is in [Experimental 0.17](../../archived-builds/experimental-0.17/README.md); build 0.16 is unchanged.
 
 ## What it rests on
 

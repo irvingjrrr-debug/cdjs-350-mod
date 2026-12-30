@@ -21,8 +21,6 @@ Puts modded or original firmware on a USB drive for a Pioneer CDJ-350, and shows
    | 2 | Original 1.14 | going back to Pioneer's firmware |
    | 3 | Boot guard 0.24 | rehearsing the way back: 1.14 plus the boot guard |
    | 4 | Standard guarded 0.27 | better loops, FLAC, track info, sorting, with the boot guard; replaces 0.15 |
-   | 5 | Experimental 0.17 | also beat jump, loop resize, wide tempo and exFAT, once 0.27 has worked for a while; **no boot guard** |
-   | 6 | List view guarded 0.26 | **risky, see below:** 0.17 plus BPM or key in lists, key match, a sort button and the new MASTER TEMPO, with the boot guard; replaces 0.22 |
    | f | another file | a mod you made yourself |
    | s | the original, relabelled | when the player skipped the original |
 
@@ -37,7 +35,9 @@ If you make a mod with the [CDJ-350 patcher](https://fruitylemonade.github.io/cd
 
 ## Builds for the emulator only
 
-Bass apart 0.18 to 0.21, List view 0.22 and 0.26, and In time 0.23 were made for the emulator and have only been tried there. List view 0.26 is in the list as **6**, because the owner asked for List view in the firmware choice and 0.26 is 0.22 plus the boot guard. For each of these builds, the updater warns you and goes on only if you type `EMULATOR ONLY`. Try 0.24 and 0.27 first. It knows these files by checksum. It also warns about any file whose folder has a `README.md` with the sentence "Do not put this file on a real CDJ-350".
+Every build outside the list was made for the emulator and has only been tried there. Most are in [archived-builds](../../archived-builds/README.md). Experimental 0.17 and List view guarded 0.26 were on the list until 30 December 2026. They came off because their exFAT code [froze a real CDJ-850](../../research/failed-mods/README.md).
+
+You can still give the updater such a file with **f**. It then warns you and goes on only if you type `EMULATOR ONLY`. It knows the files with the exFAT fault by checksum. It also warns about any file whose folder has a `README.md` with the sentence "Do not put this file on a real CDJ-350".
 
 ## Version numbers
 

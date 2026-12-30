@@ -46,7 +46,7 @@ Rubber Band's best mode is meant for much faster processors, so it is a referenc
 
 ## Next step
 
-The version that won [round 2](../listening-test/round-2/README.md), "Bass apart", now plays inside [a test firmware](../../builds/bass-apart-0.18/README.md). It needs about 19 to 24% of the main processor, more than the first prototype. What is left is a listen in the emulator, loops, and a real deck.
+The version that won [round 2](../listening-test/round-2/README.md), "Bass apart", now plays inside [a test firmware](../../archived-builds/bass-apart-0.18/README.md). It needs about 19 to 24% of the main processor, more than the first prototype. What is left is a listen in the emulator, loops, and a real deck.
 
 Earlier: 
 A tuned WSOLA now does well at every tempo tested, including +3%. See [the comparison of methods](options.md), which replaces the WSOLA column above, and [the test on real tracks](../listening-test/README.md), which improved it further.

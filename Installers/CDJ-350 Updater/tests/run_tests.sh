@@ -92,16 +92,28 @@ CDJ_BUILDS="$T/fake" run 3 q; ok "refuses a listed build that was changed" 'has 
 run 1 q;                            ok "says so when the builds folder is missing" 'has "Keep the Installers folder next to"'
 BUILDS="$(dirname "$APP")/../../builds"
 if [ -d "$BUILDS" ]; then
-  for b in "$BUILDS"/*/; do
+  OLD="$BUILDS/../archived-builds"
+  LIB="$T/lib4"; mkdir -p "$LIB/original"; cp "$BUILDS/stock-1.14/C350MAIN.UPD" "$LIB/original/"
+  STOCK=$(sha "$BUILDS/stock-1.14/C350MAIN.UPD")
+  cp "$U/C350MAIN.UPD" "$T/was"
+  for b in "$BUILDS"/*/ "$OLD"/*/; do
     [ -f "$b/C350MAIN.UPD" ] || continue
-    b=${b%/}; h=$(sha "$b/C350MAIN.UPD"); listed=no; noted=no
-    grep -q "^$h\$" "$APP" && listed=yes
-    grep -qsF "Do not put this file on a real CDJ-350" "$b/README.md" && noted=yes
-    ok "emulator-only list agrees with the README: ${b##*/} ($noted)" '[ $listed = $noted ]'
+    b=${b%/}; n=${b##*/}; cp "$b/C350MAIN.UPD" "$T/in put/loose.UPD"
+    # As a loose file, without the README beside it.
+    case $n in
+      stock-*|candidate-*|boot-guard-*|standard-*|bass-apart-0.18) ;;
+      *) if grep -qsF "exfat-lock.patch" "$b/recipe.txt"; then :; else
+           run f "$T/in put/loose.UPD" yes q
+           ok "warns about the exFAT fault: $n" 'has "FOR THE EMULATOR ONLY" && has "froze a real CDJ-850" && has "Cancelled" && cmp -s "$T/was" "$U/C350MAIN.UPD"'; fi ;;
+    esac
+    if grep -qsF "Do not put this file on a real CDJ-350" "$b/README.md"; then
+      run f "$b/C350MAIN.UPD" yes q
+      ok "warns when the README says emulator only: $n" 'has "FOR THE EMULATOR ONLY" && has "Cancelled" && cmp -s "$T/was" "$U/C350MAIN.UPD"'
+    fi
   done
   # The real builds, on the dummy drive.
   STOCK=$(sha "$BUILDS/stock-1.14/C350MAIN.UPD"); LIB="$T/lib3"
-  for c in "1 candidate-0.14" "2 stock-1.14" "3 boot-guard-0.24" "4 standard-guarded-0.27" "5 experimental-0.17"; do
+  for c in "1 candidate-0.14" "2 stock-1.14" "3 boot-guard-0.24" "4 standard-guarded-0.27"; do
     CDJ_BUILDS="$BUILDS" run "${c%% *}" 2 yes q
     ok "menu ${c%% *} writes ${c#* }" 'cmp -s "$BUILDS/${c#* }/C350MAIN.UPD" "$U/C350MAIN.UPD" && has "new version ${c##*-}" && ! has "FOR THE EMULATOR ONLY"'
     case $c in
@@ -110,10 +122,7 @@ if [ -d "$BUILDS" ]; then
       *) ok "menu ${c%% *} warns that there is no boot guard" 'has "has no boot guard" && ! has "DOESN'"'"'T START"' ;;
     esac
   done
-  CDJ_BUILDS="$BUILDS" run 6 yes q
-  ok "List view 0.26 is not written without the typed words" 'has "FOR THE EMULATOR ONLY" && has "Cancelled" && cmp -s "$BUILDS/experimental-0.17/C350MAIN.UPD" "$U/C350MAIN.UPD"'
-  CDJ_BUILDS="$BUILDS" run 6 "EMULATOR ONLY" 2 yes q
-  ok "menu 6 writes List view 0.26 after the typed words" 'has "WAY BACK" && has "new version 0.26" && cmp -s "$BUILDS/list-view-guarded-0.26/C350MAIN.UPD" "$U/C350MAIN.UPD"'
+  for k in 5 6; do CDJ_BUILDS="$BUILDS" run $k q; ok "menu $k is gone" '! has "Which drive?" && has "Type 1, 2, 3, 4, f"'; done
 fi
 ok "never asked diskutil to erase or format" '[ ! -e "$T/forbidden" ]'
 echo; echo "$pass passed, $bad failed"; [ $bad -eq 0 ]

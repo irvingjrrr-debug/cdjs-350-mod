@@ -1,6 +1,6 @@
 # Boot guard
 
-**Status:** in [0.24](../../../builds/boot-guard-0.24/README.md), [0.26](../../../builds/list-view-guarded-0.26/README.md) and [0.27](../../../builds/standard-guarded-0.27/README.md), emulator only. **Updated:** 26 December 2026
+**Status:** in [0.24](../../../builds/boot-guard-0.24/README.md), [0.26](../../../archived-builds/list-view-guarded-0.26/README.md) and [0.27](../../../builds/standard-guarded-0.27/README.md), emulator only. **Updated:** 26 December 2026
 
 Opens Pioneer's recovery program when the deck failed to start three times in a row. Why and how to use it: [research/recovery](../../../research/recovery/README.md).
 

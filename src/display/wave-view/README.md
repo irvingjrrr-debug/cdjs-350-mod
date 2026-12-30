@@ -1,6 +1,6 @@
 # Wave view
 
-**Status:** in [Wave view 0.30](../../../builds/wave-view-0.30/README.md), emulator only. **Updated:** 29 December 2026
+**Status:** in [Wave view 0.30](../../../archived-builds/wave-view-0.30/README.md), emulator only. **Updated:** 29 December 2026
 
 A moving waveform and a phrase counter in the text rows, and the beat of the bar in the position bar. How the display works: [research/display-dots](../../../research/display-dots/README.md).
 

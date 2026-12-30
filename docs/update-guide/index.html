@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>CDJ-350 update guide</title>
-<meta name="claude:search" content="Step-by-step guide for updating a CDJ-350 player's firmware from a USB stick and going back to the original 1.14. A drawing of the player's top panel marks the buttons to hold. The steps, including a rehearsal for a deck that no longer starts, are a checklist with tick boxes, a field for the version, notes and a button that copies the results. Also called an updater guide or first deck test checklist.">
+<title>CDJ-350 update schedule</title>
+<meta name="claude:search" content="Step-by-step guide for updating a CDJ-350 player's firmware from a USB stick and going back to the original 1.14. A drawing of the player's top panel marks the buttons to hold. The steps, including a rehearsal for a deck that no longer starts, are a checklist with tick boxes, a field for the version, notes and a button that copies the results. Opens with a schedule of the stages and their times. Also called an update guide or first deck test checklist.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -39,12 +39,13 @@ ol.n li::before{content:counter(n);font-weight:700;font-size:26px;line-height:1;
 dl{margin:8px 0 0}dt{font-weight:700;border-top:1px solid var(--line);padding-top:12px}dd{margin:2px 0 14px;max-width:68ch}
 nav{display:flex;gap:22px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
 nav a{flex:none;color:var(--ink);font-weight:600;padding:8px 0}
+.sch{width:100%;border-collapse:collapse;margin-top:14px}.sch th,.sch td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-top:1px solid var(--line)}.sch th{border:0;color:var(--soft);font-size:15px;padding-bottom:6px}.sch td:nth-child(3){white-space:nowrap}@media(max-width:620px){.sch thead{display:none}.sch tr{display:block;border-top:1px solid var(--line);padding:12px 0}.sch td{display:block;border:0;padding:1px 0}.sch td::before{content:attr(data-l);color:var(--soft)}}
 .path{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:2px;margin:16px 0 0}
 .path div{background:var(--bg);padding:14px 12px}.path b{display:block;font-size:30px;line-height:1.1}.path small{font-size:15px;color:var(--soft)}
 </style></head><body>
 <header class="band top"><div class="in">
-<h1>CDJ-350 update guide</h1>
-<p>Try Candidate 0.14, go back to Original 1.14, rehearse the way back with Boot guard 0.24, and only then install Standard 0.27. To update, hold the two marked buttons while you turn the deck on.</p>
+<h1>CDJ-350 update schedule</h1>
+<p>Four stages, about an hour and three quarters, then an hour of playing. Your Mac leads you through them and changes the version on Test Stick. You press the buttons and listen.</p>
 <svg viewBox="0 0 990 580" role="img" aria-label="Top panel of the CDJ-350. The USB button in the SOURCE SELECT row and the small RELOOP/EXIT button are marked: hold both while turning on. DISPLAY/UTILITY, left of the display, shows the version.">
 <defs><radialGradient id="k"><stop offset="0" stop-color="#5b5b61"/><stop offset=".7" stop-color="#b9b9c0"/><stop offset="1" stop-color="#6a6a70"/></radialGradient><linearGradient id="d" x2="0" y2="1"><stop offset="0" stop-color="#303036"/><stop offset="1" stop-color="#212125"/></linearGradient></defs>
 <path d="M0 580V44Q0 14 30 14H960Q990 14 990 44V580Z" fill="url(#d)"/>
@@ -54,38 +55,49 @@ nav a{flex:none;color:var(--ink);font-weight:600;padding:8px 0}
 <rect x="328" y="122" width="342" height="128" fill="#1f1f22"/>
 <g fill="url(#k)"><circle cx="221" cy="123" r="20"/><circle cx="764" cy="123" r="20"/><circle cx="765" cy="240" r="34"/><circle cx="276" cy="510" r="29"/><circle cx="378" cy="510" r="29"/><circle cx="612" cy="510" r="28"/><circle cx="712" cy="510" r="28"/><circle cx="61" cy="510" r="28"/><circle cx="140" cy="510" r="28"/></g>
 <g fill="#dcdce1" font-family="Barlow,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="middle"><text x="98" y="240">USB</text><text x="98" y="260">STOP</text><text x="98" y="374">PC</text><text x="561" y="374">CD</text><text x="748" y="373">PLAYLIST</text><text x="892" y="120">POWER</text><text x="892" y="246">DISC</text><text x="892" y="363">BPM</text><text x="892" y="383">LOCK</text><text x="262" y="352">SOURCE SELECT</text><text x="276" y="470">IN/CUE</text><text x="378" y="470">OUT</text><text x="662" y="470">BEAT LOOP</text><text x="100" y="470">TRACK SEARCH</text><text x="765" y="194">SELECT</text></g>
-<g fill="#f5f5f7" font-family="ui-monospace,Menlo,monospace" font-size="28"><text x="350" y="178">VERSION No.</text></g>
+<g fill="#f5f5f7" font-family="ui-monospace,Menlo,monospace" font-size="28"><text x="350" y="178">Ver 1.14</text></g>
 <g fill="#e0281d" stroke="#fff" stroke-width="5"><rect x="380" y="320" width="96" height="94" rx="14"/><circle cx="493" cy="510" r="24"/></g>
 <circle cx="221" cy="240" r="22" fill="#fff" stroke="#e0281d" stroke-width="6"/>
 <g font-family="Barlow,Arial,sans-serif" font-weight="700" fill="#fff" text-anchor="middle"><text x="428" y="376" font-size="27">USB</text><text x="500" y="470" font-size="22">RELOOP/EXIT</text><text x="428" y="442" font-size="22">hold</text><text x="500" y="562" font-size="22">hold</text><text x="250" y="206" font-size="19">DISPLAY</text><text x="250" y="283" font-size="19">– UTILITY</text></g>
 </svg>
 <p style="margin:14px 0 0">Red: hold both while turning the deck on. It's the USB button in the middle, not USB STOP on the left. White: DISPLAY/UTILITY, for reading the version.</p>
 </div></header>
-<nav aria-label="Sections"><a href="#before">Before</a><a href="#sticks">Sticks</a><a href="#update">How to update</a><a href="#first">Candidate 0.14</a><a href="#back">Back to 1.14</a><a href="#guard">Boot guard 0.24</a><a href="#standard">Standard 0.27</a><a href="#later">0.17 and 0.26</a><a href="#wrong">Problems</a><a href="#results">Results</a></nav>
-<div class="band stop"><div class="in"><h2>Use a deck you can do without</h2><p>No build from this project has run on a real CDJ-350. Boot guard 0.24 and Standard 0.27 have a way back if they don't start, but it has only been tried in the emulator. Candidate 0.14 has no such way back. It changes only 3 bytes.</p></div></div>
+<nav aria-label="Sections"><a href="#schedule">Schedule</a><a href="#before">Before</a><a href="#sticks">Sticks</a><a href="#update">How to update</a><a href="#first">Candidate 0.14</a><a href="#back">Back to 1.14</a><a href="#guard">Boot guard 0.24</a><a href="#standard">Standard 0.27</a><a href="#wrong">Problems</a><a href="#results">Results</a></nav>
+<div class="band stop"><div class="in"><h2>Use a deck you can do without</h2><p>No mod from this project has run on a real CDJ-350. Boot guard 0.24 and Standard 0.27 have a way back if they don't start, but it has only been tried in the emulator. Candidate 0.14 has no such way back. It changes only 3 bytes.</p></div></div>
 <main>
+<section class="band" id="schedule"><div class="in"><h2>Schedule</h2>
+<table class="sch"><thead><tr><th>Stage</th><th>On Test Stick</th><th>Time</th><th>Go on when</th></tr></thead><tbody>
+<tr><td><b>1. Check the deck</b> as it is</td><td data-l="On Test Stick: ">1.14, on it now</td><td data-l="Time: ">15 min</td><td data-l="Go on when: ">You know how the deck behaves without mods</td></tr>
+<tr><td><b>2. Candidate 0.14</b>, then back to 1.14</td><td data-l="On Test Stick: ">0.14, then 1.14</td><td data-l="Time: ">40 min</td><td data-l="Go on when: ">Both updates worked and the deck plays as in stage 1</td></tr>
+<tr><td><b>3. Boot guard 0.24</b>, rehearse the way back</td><td data-l="On Test Stick: ">0.24, then 1.14</td><td data-l="Time: ">25 min</td><td data-l="Go on when: ">E-7024 showed, and 1.14 came back from the stick</td></tr>
+<tr><td><b>4. Standard 0.27</b>, the new features</td><td data-l="On Test Stick: ">0.27, then 1.14</td><td data-l="Time: ">25 min</td><td data-l="Go on when: ">Loops, FLAC, track info and sorting work</td></tr>
+<tr><td><b>Play</b> on 0.27</td><td data-l="On Test Stick: ">1.14, your way back</td><td data-l="Time: ">1 hour</td><td data-l="Go on when: ">No freeze and no dropout</td></tr></tbody></table>
+<p style="margin-top:14px">The times are my estimates. You can stop after any stage and go on another day, because the program remembers where you were. Stages 1 to 3 end on Pioneer's 1.14.</p>
+<p><b>Start:</b> open <b>Test the real CDJ-350.command</b> in the project's Installers folder. It says each step, puts the right version on the stick and stops if something is wrong. It doesn't record sound.</p>
+<p><b>Do you need this deck in the next days,</b> for New Year's Eve for example? Then do only stage 1, which installs nothing.</p>
+</div></section>
 <section class="band" id="before"><div class="in"><h2>Before you start</h2>
 <div class="two"><div><h3>Bring</h3><ul class="t" data-g="Bring">
-<li>Test Stick, with Original 1.14. It's your way back, so leave 1.14 on it
-<li>A second FAT32 stick for the mods, with Candidate 0.14 on it (see the next part)
-<li>A FAT32 stick with a copy of some music: a WAV at 128 BPM, an MP3 and a FLAC. Test Stick has no music
+<li>Test Stick. It has 1.14 ready to install, the other three versions in a folder, and two test tracks
+<li>Your Mac, next to the deck and on power
+<li>Headphones or speakers on the deck
+<li>A FAT32 stick with a copy of your own music, with an MP3 on it. No exFAT sticks
 <li>A CD
-<li>Power that nobody will switch off
-<li>Your Mac, to change the version on a stick</ul></div>
+<li>Power for the deck that nobody will switch off
+<li>If you have one: a second, empty FAT32 stick. It saves swapping</ul></div>
 <div><h3>Check the deck first</h3><ul class="t" data-g="Deck check">
-<li>Turn it on. Hold DISPLAY/UTILITY for at least 1 second, turn the selector to the right until VERSION No. appears, and write the number below
+<li>Turn it on. Hold DISPLAY/UTILITY for at least 1 second, turn the selector to the right until <b>Ver</b> appears (Pioneer's manual calls it VERSION No.), and write the number below
 <li>Play the CD and each track for a minute
 <li>Try cue, loops, tempo, MASTER TEMPO and the jog wheel. Note anything already wrong</ul>
 <label class="f" for="ver">Version on the deck</label><input type="text" id="ver" autocomplete="off" placeholder="for example 1.14"></div></div>
 </div></section>
-<section class="band grey" id="sticks"><div class="in"><h2>Put a version on a stick</h2><p>The deck installs the one C350MAIN.UPD at the top level of the stick you plug in. You choose the version by choosing the stick.</p>
-<div class="path"><div><b>1.14</b>Test Stick<br><small>Original, your way back</small></div><div><b>0.14</b>Second stick<br><small>first test</small></div><div><b>0.24</b>Second stick<br><small>rehearse the way back</small></div><div><b>0.27</b>Second stick<br><small>loops, FLAC, track info</small></div></div>
-<ol class="n"><li><span>Plug the second stick into your Mac. It needs FAT32 with one partition. Formatting erases it, so use an empty one.</span>
-<li><span>In the project's Installers folder, open <b>Update CDJ-350.command</b> and type the version the deck shows.</span>
-<li><span>Pick the version: <b>1</b> for Candidate 0.14, <b>2</b> for Original 1.14, <b>3</b> for Boot guard 0.24, <b>4</b> for Standard 0.27.</span>
-<li><span>Pick the second stick, check its name and size, and type <b>yes</b>. Wait until it says you can unplug it.</span></ol>
-<p style="margin-top:14px"><b>No Mac at the deck?</b> The folder OTHER VERSIONS on Test Stick has spare copies. On any computer, copy the C350MAIN.UPD you want to the top level of the second stick, then eject both properly. Boot guard 0.24 and Standard 0.27 aren't in that folder yet, so put them on a stick with your Mac.</p>
-<p><b>Only Test Stick?</b> You need a computer beside the deck: put the mod on Test Stick, update, then put Original 1.14 back on it before you go back.</p></div></section>
+<section class="band grey" id="sticks"><div class="in"><h2>One stick or two</h2><p>The deck installs the one C350MAIN.UPD at the top level of the stick. It can't pick from a list, and it ignores the folder OTHER VERSIONS.</p>
+<div class="two"><div><h3>Only Test Stick</h3><p>This is enough as long as the Mac is next to the deck. The Mac writes the next version before each update, and puts 1.14 back before each way back and at the end.</p></div>
+<div><h3>With a second stick</h3><p>1.14 stays on Test Stick the whole time, so you can go back without the Mac. The mods go on the second stick. The program asks at the start whether you have one.</p></div></div>
+<h3>Changing the version by hand</h3><ol class="n"><li><span>Open <b>Update CDJ-350.command</b> in the Installers folder and type the version the deck shows.</span>
+<li><span>Pick <b>1</b> for Candidate 0.14, <b>2</b> for Original 1.14, <b>3</b> for Boot guard 0.24 or <b>4</b> for Standard 0.27.</span>
+<li><span>Pick the stick, check its name and size, and type <b>yes</b>. Wait until it says you can unplug it.</span></ol>
+<p style="margin-top:14px"><b>On any other computer:</b> open OTHER VERSIONS on Test Stick and copy the C350MAIN.UPD you want to the top level of the stick. Then eject it.</p></div></section>
 <section class="band" id="update"><div class="in"><h2>How to update, every time</h2>
 <ol class="n"><li><span>Eject any disc. Turn the deck off. Unplug every USB stick and the computer cable.</span>
 <li><span>Hold USB and RELOOP/EXIT together and turn the deck on. Let go when the update message, such as DOWNLOAD, appears.</span>
@@ -93,35 +105,32 @@ nav a{flex:none;color:var(--ink);font-weight:600;padding:8px 0}
 <li><span>Pioneer says it takes about 70 seconds. Don't turn the deck off or unplug the stick. It may also show the old and new version.</span>
 <li><span>At COMPLETE, hold the power switch for over 5 seconds to turn it off. Unplug the stick, then turn the deck on normally.</span></ol></div></section>
 <section class="band grey" id="rehearse"><div class="in"><h2>Rehearse with Test Stick</h2><p>If the deck already runs 1.14, it should skip this file and still say COMPLETE. That makes it a safe way to practise the buttons and see whether the deck reads your stick. If the deck is older, this installs 1.14, which you need first anyway.</p>
-<ul class="t" data-g="Rehearsal"><li>Update with Test Stick. The deck reaches COMPLETE<li>It starts normally and still shows 1.14<li>Note below how many seconds it took. COMPLETE looks the same whether the deck skipped or installed a file, so the time may help to tell them apart</ul></div></section>
+<ul class="t" data-g="Rehearsal"><li>Update with Test Stick. The deck reaches COMPLETE<li>It starts normally and still shows Ver 1.14<li>Note below how many seconds it took. COMPLETE looks the same whether the deck skipped or installed a file, so the time may help to tell them apart</ul></div></section>
 <section class="band" id="first"><div class="in"><h2>Candidate 0.14</h2><p>It changes 3 bytes and adds no features. It shows whether updating and going back work on your deck.</p>
-<ul class="t" data-g="Candidate 0.14"><li>Update with the second stick. The deck reaches COMPLETE. Note how many seconds it took<li>The deck starts. VERSION No. may still say 1.14 with this version<li>The CD, the WAV and the MP3 play<li>Cue, loops, tempo, MASTER TEMPO and the jog wheel work as before<li>It starts every time when you turn it off and on three times</ul>
+<ul class="t" data-g="Candidate 0.14"><li>Update with 0.14 on the stick. The deck reaches COMPLETE. Note how many seconds it took<li>The deck starts and shows <b>Ver 0.14</b>. If it still shows 1.14, the file was probably not written. Repeat the update once, and ask before you go on if it stays 1.14<li>The CD, the WAV and the MP3 play<li>Cue, loops, tempo, MASTER TEMPO and the jog wheel work as before<li>It starts every time when you turn it off and on three times</ul>
 </div></section>
 <section class="band grey" id="back"><div class="in"><h2>Back to Original 1.14</h2><p>Stop here if anything differs from your first check. Go on only once this has worked.</p>
-<ul class="t" data-g="Back to 1.14"><li>Update with Test Stick. The deck reaches COMPLETE<li>VERSION No. shows 1.14<li>The CD and the tracks play as in your first check</ul></div></section>
+<ul class="t" data-g="Back to 1.14"><li>Put 1.14 back on Test Stick if you use one stick, and update with it. The deck reaches COMPLETE<li>It shows <b>Ver 1.14</b><li>The CD and the tracks play as in your first check</ul></div></section>
 <section class="band" id="guard"><div class="in"><h2>Rehearse the way back with 0.24</h2><p>Boot guard 0.24 is Original 1.14 plus a guard. After three failed starts, the guard should open Pioneer's own recovery program, which installs from a USB stick. You try it here while the deck still works.</p>
-<ul class="t" data-g="Boot guard 0.24"><li>Put 0.24 on the second stick, with <b>3</b> in the updater, and update. Start the deck and leave it on for 15 seconds<li>Turn it on for 3 seconds, then off for 5 seconds. Do this three times<li>Turn it on. E-7024 shows. Turn it off<li>Turn it on and wait. It starts normally<li>Do the three short starts again. Plug in Test Stick, hold USB and RELOOP/EXIT, and turn the deck on. DOWNLOAD shows, then COMPLETE<li>Turn it off and on. It runs Original 1.14 and plays as in your first check</ul>
+<ul class="t" data-g="Boot guard 0.24"><li>Update with 0.24 on the stick. Start the deck and leave it on for 15 seconds. It shows <b>Ver 0.24</b><li>Turn it on for 3 seconds, then off for 5 seconds. Do this three times<li>Turn it on. E-7024 shows. Turn it off<li>Turn it on and wait. It starts normally<li>With one stick, put 1.14 back on it now<li>Do the three short starts again. Plug in Test Stick with 1.14, hold USB and RELOOP/EXIT, and turn the deck on. DOWNLOAD shows, then COMPLETE<li>Turn it off and on. It runs Original 1.14 and plays as in your first check</ul>
 <p style="margin-top:14px"><b>If the deck starts normally where E-7024 should show,</b> the guard doesn't work on your deck. Go back to 1.14 the usual way and stop there.</p></div></section>
-<section class="band grey" id="standard"><div class="in"><h2>Standard 0.27</h2><p>It adds better loops, FLAC, track info and sorting, and it has the guard. It replaces 0.15. Put it on the second stick first, with <b>4</b> in the updater.</p>
-<ul class="t" data-g="Standard 0.27"><li>Update with the second stick. VERSION No. shows 0.27<li>Leave the deck on for 15 seconds after its first start<li>The CD, the WAV and the MP3 play without dropouts for an hour<li>The FLAC plays. E-8305 is a known fault with files that have an ID3 tag<li>A 4-beat loop stays on the beat for two minutes. The first pass of a loop set by hand can be slightly off, which is known<li>Track info shows BPM, key and rating, and sorting works<li>Settings are still there after turning the deck off and on</ul></div></section>
-<section class="band" id="later"><div class="in"><h2>0.17 and 0.26 come later</h2><dl>
-<dt>Experimental 0.17</dt><dd>Beat jump, loop resize, wide tempo and exFAT. Wait until 0.27 has worked for a while. It has no guard, and no one has reported these features on a real deck.</dd>
-<dt>List view 0.26</dt><dd>It replaces 0.22: BPM or key in lists, the features of 0.17 and the new MASTER TEMPO, now with the guard. A check of its start-up code found no fault that would stop a real deck, but the emulator can't show everything. Wait until 0.24 and 0.27 have worked on your deck.</dd></dl></div></section>
-<section class="band grey" id="wrong"><div class="in"><h2>If something goes wrong</h2><dl>
+<section class="band grey" id="standard"><div class="in"><h2>Standard 0.27</h2><p>It adds better loops, FLAC, track info and sorting, and it has the guard.</p>
+<ul class="t" data-g="Standard 0.27"><li>Update with 0.27 on the stick. It shows <b>Ver 0.27</b><li>Leave the deck on for 15 seconds after its first start<li>The CD, the WAV and the MP3 play without dropouts for an hour<li>The FLAC plays. E-8305 is a known fault with files that have an ID3 tag<li>A 4-beat loop stays on the beat for two minutes. The first pass of a loop set by hand can be slightly off, which is known<li>Track info shows BPM, key and rating, and sorting works. Change the sorting only while no track is loaded: otherwise the next track you load can be the wrong one<li>With one stick, put 1.14 back on it, so your way back is ready<li>Settings are still there after turning the deck off and on</ul></div></section>
+<section class="band" id="wrong"><div class="in"><h2>If something goes wrong</h2><dl>
 <dt>The deck doesn't see the stick</dt><dd>Try a USB 2.0 stick in FAT32 with one partition and the Master Boot Record scheme.</dd>
 <dt>An update stops halfway, or shows E-7024</dt><dd>Note the message and repeat the update from USB. Pioneer's service manual gives the same step.</dd>
 <dt>It shows 1.14 &gt; 1.14 while a mod is running</dt><dd>The deck skipped the file. In the updater on your Mac, pick <b>s</b>, which writes the original with another version number.</dd>
-<dt>It stays dark or freezes while starting, with 0.24, 0.26 or 0.27</dt><dd>Turn it on for 3 seconds and off for 5 seconds, three times, even if the display stays dark. Plug in Test Stick with Original 1.14. Hold USB and RELOOP/EXIT, turn the deck on, and keep holding until DOWNLOAD shows. Wait for COMPLETE.</dd>
+<dt>It stays dark or freezes while starting, with 0.24 or 0.27</dt><dd>Turn it on for 3 seconds and off for 5 seconds, three times, even if the display stays dark. With one stick, put 1.14 back on it with your Mac first. Plug in Test Stick with Original 1.14. Hold USB and RELOOP/EXIT, turn the deck on, and keep holding until DOWNLOAD shows. Wait for COMPLETE.</dd>
 <dt>It shows E-7024 after three short starts</dt><dd>That is the recovery program waiting, not a new fault. Install 1.14 as above, or turn the deck off and on once to leave it.</dd>
 <dt>It stays dark or freezes with any other version</dt><dd>Try the update once more with Test Stick, holding USB and RELOOP/EXIT.</dd>
 <dt>Nothing brings it back</dt><dd>Stop, and don't open the deck. Send your notes first. Its flash chip then has to be rewritten, which is work for a repair shop.</dd></dl></div></section>
-<section class="band" id="results"><div class="in"><h2>Your results</h2><p>Ticks and notes stay in this browser on this device. Copy them and paste them into the project chat when you're done.</p>
+<section class="band grey" id="results"><div class="in"><h2>Your results</h2><p>Ticks and notes stay in this browser on this device. Copy them and paste them into the project chat when you're done.</p>
 <label class="f" for="notes">Notes: messages on the display, anything that differs</label><textarea id="notes"></textarea>
 <div class="row"><button id="copy" type="button">Copy results</button><button id="clear" class="q" type="button">Clear ticks and notes</button><span id="msg" role="status"></span></div>
 <textarea id="out" aria-label="Results to copy" readonly hidden style="margin-top:14px"></textarea></div></section>
 </main>
 <script>{
-const K='cdj350-guide-v1',$=i=>document.getElementById(i);let s={};
+const K='cdj350-guide-v2',$=i=>document.getElementById(i);let s={};
 try{s=JSON.parse(localStorage.getItem(K))||{}}catch{}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch{}};
 const all=[];

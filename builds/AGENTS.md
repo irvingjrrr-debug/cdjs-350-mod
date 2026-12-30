@@ -6,8 +6,8 @@ One folder per firmware file: `builds/<name>-<version>/` with `README.md`, `reci
 
 In AnythingLLM each of these is a task of cdj350-do; the commands do the same in Terminal, from the project folder.
 
-1. **Pick the version.** One higher than the highest here. Check the main `README.md` and ask the owner: other work may have taken a number already.
-2. **Start it.** new-build, or `python3 src/make_firmware.py new slip-mode-0.40 list-view-0.22`. It copies the recipe of the build you start from.
+1. **Pick the version.** One higher than the highest here and in `../archived-builds`. Check the main `README.md` and ask the owner: other work may have taken a number already.
+2. **Start it.** new-build, or `python3 src/make_firmware.py new slip-mode-0.40 wave-view-0.31`. It copies the recipe of the build you start from.
 3. **Change the code.** See `src/AGENTS.md`. Add your mod or patch to `recipe.txt`.
 4. **Make it.** make-firmware, or `python3 src/make_firmware.py build slip-mode-0.40`. This also runs the mod project's checks. If it stops, fix the cause; never weaken a check.
 5. **Try it.** open-deck, or `Start a player.command` in `Installers`. Start with: does it boot, load a track and play? Then the new feature, then what the change could have broken.
@@ -28,7 +28,13 @@ One step per line, done from top to bottom. `#` starts a comment.
 
 End the recipe of every new build with `guard`. A mod that crashes at start-up can then be replaced from a USB stick. It has been tried in the emulator only, so it lifts none of the rules below.
 
+Recipes keep the paths they were written with: `builds/experimental-0.17/mod-changes.patch` is now in `archived-builds/`, and `make_firmware.py` finds it there. You can also start a new build from an archived one, but any recipe with `base experimental` needs the line `patch src/library/exfat-lock/exfat-lock.patch`, or it gets the exFAT fault again. Wave view 0.31 has it.
+
 Standard 0.15, Experimental 0.16 and 0.17, Bass apart 0.21 and List view 0.22 have recipes. With GCC 13.2 on Linux each of them gives exactly the file in its folder. Another compiler version gives other bytes for the same code, so such a file has to be tested as a new one.
+
+## When a build is replaced or faulty
+
+Move its whole folder to `archived-builds/`, which is just as deep, so its start file still works. Add it to the table there with the reason, take its row out of the main `README.md`, correct the links to it, and take it off the updater's menu. Never delete it.
 
 ## Rules
 

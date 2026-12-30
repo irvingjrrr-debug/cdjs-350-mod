@@ -7,6 +7,7 @@
   install                                  install each firmware in the emulator, and go back
   fill /Volumes/NAME [playlist ...]        put the test tracks and playlists on an empty stick
   deck                                     check a real CDJ-350, with you at the buttons
+  guide [status | simulate]                first test of a real CDJ-350, step by step, installs included
   play                                     pick a player and music, and open it
   open [firmware]                          the clickable deck, on your screen
   stick                                    make the files for a real test stick
@@ -35,7 +36,7 @@ MINE = os.path.join(OWN, 'my-library')           # its presence says the stick h
 RESULTS = os.path.join(HERE, 'results')
 FIRMWARES = {'stock': 'Stock 1.14', 'standard': 'Standard 0.15', 'experimental': 'Experimental 0.16',
              'experimental-0.17': 'Experimental 0.17'}
-UPDATES = {'experimental-0.17': os.path.join(os.path.dirname(os.path.dirname(HERE)), 'builds', 'experimental-0.17', 'C350MAIN.UPD')}
+UPDATES = {'experimental-0.17': os.path.join(os.path.dirname(os.path.dirname(HERE)), 'archived-builds', 'experimental-0.17', 'C350MAIN.UPD')}
 EXFAT = ('experimental-0.17',)                   # these open exFAT with any cluster size
 CABLE = ('experimental-0.17',)                   # these can open a drive over the rear port
 # Known and not fixed in that version: (firmware, check) -> why.
@@ -559,7 +560,12 @@ def play_command(arguments):
     return player.play_command(arguments)
 
 
-COMMANDS = {'play': play_command, 'emulator': emulator_command, 'library': library_command, 'open': open_deck,
+def guide_command(arguments):
+    from . import guide
+    return guide.command(arguments)
+
+
+COMMANDS = {'guide': guide_command, 'play': play_command, 'emulator': emulator_command, 'library': library_command, 'open': open_deck,
             'usb': usb_command, 'install': install_command, 'fill': fill_command, 'stick': stick_command, 'deck': deck_command}
 
 
@@ -570,7 +576,8 @@ def menu():
                ('Test installing each firmware and going back to stock', 'install'),
                ('Open the clickable deck', 'open'),
                ('Make a real test stick', 'stick'),
-               ('Test a real CDJ-350, with me at the buttons', 'deck')]
+               ('Test a real CDJ-350, with me at the buttons', 'deck'),
+               ('First test of a real CDJ-350, step by step, with installing and going back', 'guide')]
     while True:
         i = choose('CDJ-350 Tester', [e[0] for e in entries] + ['Quit'])
         if i == len(entries):

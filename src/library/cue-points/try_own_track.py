@@ -25,7 +25,7 @@ import threading
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-BUILD = os.environ.get('CUES_BUILD', 'wave-view-0.30')
+BUILD = os.environ.get('CUES_BUILD', 'wave-view-0.31')
 UPDATE = os.path.join(ROOT, 'builds', BUILD, 'C350MAIN.UPD')
 sys.path.insert(0, os.path.join(ROOT, 'Installers', 'CDJ-350 Tester', 'files'))
 from cdj350_tester import cli, emulator, library, player  # noqa: E402

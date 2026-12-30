@@ -26,9 +26,10 @@ class Emulator:
     name = 'emulator'
     count = 0
 
-    def __init__(self, qemu, source, flash, stick=None, cable=None, log=None, install=False):
+    def __init__(self, qemu, source, flash, stick=None, cable=None, log=None, install=False, save=False):
         """stick: an image for the top port. cable: UDP port of the rear one.
-        install: power on holding USB + RELOOP, and keep what is written to flash."""
+        install: power on holding USB + RELOOP, and keep what is written to flash.
+        save: a normal start that keeps it too."""
         sys.path.insert(0, os.path.join(source, 'scripts', 'run'))
         import cdj_panelsock
         self.panel = cdj_panelsock
@@ -45,7 +46,7 @@ class Emulator:
         self.wav = os.path.join(self.dir, 'out.wav')
         command = [qemu, '-M', 'cdj350', '-display', 'none', '-monitor', 'none', '-serial', 'none',
                    '-icount', 'shift=2,align=off,sleep=off', '-audio', 'wav,path=' + self.wav,
-                   '-drive', 'if=pflash,format=raw,snapshot=%s,file=%s/flash.bin' % ('off' if install else 'on', self.dir)]
+                   '-drive', 'if=pflash,format=raw,snapshot=%s,file=%s/flash.bin' % ('off' if install or save else 'on', self.dir)]
         if stick:                                # snapshot: the image itself never changes
             command += ['-drive', 'if=none,id=stick,format=raw,snapshot=on,file=' + stick,
                         '-device', 'usb-storage,drive=stick,port=1']

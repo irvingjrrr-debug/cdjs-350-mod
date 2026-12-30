@@ -3,9 +3,10 @@
 # Run it again at any time; a finished setup takes a few seconds.
 #
 #   double-click it, or:  "CDJ-350 Tester.command" [--setup-only | COMMAND ...]
-#   COMMAND is play, emulator, library, open, stick or deck.
+#   COMMAND is play, emulator, library, open, stick, deck or guide.
 #
-# It changes nothing in your music, in rekordbox or on a CDJ-350.
+# It changes nothing in your music or in rekordbox. Only "guide" installs firmware
+# on a CDJ-350, step by step, with you at the buttons.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
