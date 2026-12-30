@@ -62,7 +62,7 @@ Start here. Every research topic and every build has its own folder, and each fo
 | [Mod ideas](research/mod-ideas/README.md) | first round done | Prepared stems and a better key lock stand out. |
 | [XDJ ideas](research/xdj-ideas/README.md) | first three built, emulator only | BPM or key in the track list, key match and a sort button are in [Wave view 0.31](builds/wave-view-0.31/README.md). |
 | [Cue points](research/cue-points/README.md) | answered in the emulator | Yes: up to 8 rekordbox cues on the browse knob with BPM LOCK held, without a gap. In [Wave view 0.31](builds/wave-view-0.31/README.md). |
-| [Display dots](research/display-dots/README.md) | answered in the emulator | Yes: a small moving waveform and a phrase counter fit in the text rows. In [Wave view 0.31](builds/wave-view-0.31/README.md). |
+| [Display dots](research/display-dots/README.md) | answered in the emulator | Yes: a small moving waveform and a phrase counter fit in the text rows. [FruityLemonade's waveform](research/display-dots/waveform-comparison.md) is the better one, in [0.33](builds/wave-view-0.33/README.md). In [Wave view 0.31](builds/wave-view-0.31/README.md). |
 | [Stress test](research/stress-test/README.md) | answered in the emulator | No gaps in the sound. The main processor keeps an estimated 17 to 40% free in the worst case, the audio processor about 60%. |
 | [Testing ground](research/testing-ground/README.md) | proposed | Emulator, then timing model, then a spare deck. |
 | [Two-player link](research/two-player-link/README.md) | closed | Not possible over a direct cable. |
@@ -93,6 +93,7 @@ All of them have only run in the emulator so far, except Pioneer's own.
 
 | Build | Status |
 | --- | --- |
+| [wave-view-0.33](builds/wave-view-0.33/README.md) | emulator only, 0.32 with FruityLemonade's waveform and without the bar counter |
 | [wave-view-0.32](builds/wave-view-0.32/README.md) | emulator only, 0.31 with less load on the processor and the right song after SORT |
 | [wave-view-0.31](builds/wave-view-0.31/README.md) | emulator only, 0.30 with the exFAT freeze fixed |
 

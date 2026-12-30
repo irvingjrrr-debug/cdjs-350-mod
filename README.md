@@ -10,7 +10,7 @@ Extra features for the Pioneer CDJ-350, as source code and recipes on top of Pio
 - loops and beat jumps that stay on the beat grid
 - "Bass apart", another MASTER TEMPO
 - BPM or key in the track list, key match, BPM match and sorting on a button
-- a small moving waveform and a phrase counter on the display
+- a moving waveform with three zooms on the display, made by FruityLemonade
 - a boot guard that opens Pioneer's own recovery program after three failed starts
 
 [STATUS.md](STATUS.md) lists every topic and build. The `README.md` in each folder of `builds/` says what was tested, what was not, and the known faults. `archived-builds/` has the faulty and replaced ones; don't use those on a player.
@@ -21,7 +21,7 @@ The firmware is Pioneer's, so no `C350MAIN.UPD` is in this repository, neither t
 
 1. Download the CDJ-350 firmware 1.14 from [AlphaTheta's support pages](https://support.alphatheta.com/) and unpack it.
 2. Copy `C350MAIN.UPD` to `builds/stock-1.14/`. Its SHA-256 must be `f3ded5970b11037a50041144a8d36bdb7f54534d001da63bdded05b71679c565`.
-3. Run `python3 src/make_firmware.py setup`, then for example `python3 src/make_firmware.py build wave-view-0.32`.
+3. Run `python3 src/make_firmware.py setup`, then for example `python3 src/make_firmware.py build wave-view-0.33`.
 
 Building needs an `sh-elf` compiler. On Ubuntu 24.04 that is `apt install gcc-sh-elf binutils-sh-elf`. Set `CDJ350_BUILD` to a folder without spaces in its path if you don't want the working copy two folders above this one.
 
@@ -33,6 +33,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits and licence
 
-GPL-2.0-or-later, see [LICENSE](LICENSE). The mods build on [cdj-850-mods](https://github.com/FruityLemonade/cdj-850-mods), [cdj-350-mods](https://github.com/FruityLemonade/cdj-350-mods) and [cdj-850-emulator](https://github.com/FruityLemonade/cdj-850-emulator) by FruityLemonade, which carry the same licence.
+GPL-2.0-or-later, see [LICENSE](LICENSE). The mods build on [cdj-850-mods](https://github.com/FruityLemonade/cdj-850-mods), [cdj-350-mods](https://github.com/FruityLemonade/cdj-350-mods) and [cdj-850-emulator](https://github.com/FruityLemonade/cdj-850-emulator) by FruityLemonade, which carry the same licence. The waveform in Wave view 0.33 is FruityLemonade's from cdj-350-mods, with [small changes](src/display/scroll-wave/README.md).
 
 This is a hobby project. It has no connection to Pioneer DJ or AlphaTheta, and it comes without any warranty.
