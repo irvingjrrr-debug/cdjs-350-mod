@@ -18,6 +18,7 @@ BASE, FIRST, TICK = 0x0C000000, 0x0C000010, 0x0C0AE44C
 STOCK_TICK = 0x0C0C6EBC
 TICK_AT, TICK_END = 0x0C017960, 0x0C017B08     # then MY_ENTRY, 4 bytes
 EARLY_AT, EARLY_SIZE = 0x0C360000, 0x400       # far from the image's end: the last 8 KB may still sit in the cache
+RAM_TEST_START = 0x0C362000                    # ram-test/add_start.py, behind the guard
 CAVE_SHA = '85e289b1964c1b2050ef9adba919a50bdb268e04083a225c426774e91c77866a'
 FLAGS = ['-m2a-nofpu', '-mb', '-mrenesas', '-Os', '-ffreestanding', '-fno-builtin', '-nostdlib', '-fno-common',
          '-fno-asynchronous-unwind-tables', '-Wall', '-Werror']
@@ -45,7 +46,7 @@ def add(upd, label, mods):
     old = repack.unpack_main(upd)
     old = old[0] if isinstance(old, tuple) else old
     first = word(old, FIRST)
-    if first not in (0x0C0AE3F4, 0x0C1CC700): sys.exit('unknown first call %#x' % first)
+    if first not in (0x0C0AE3F4, 0x0C1CC700, RAM_TEST_START): sys.exit('unknown first call %#x' % first)
     second = word(old, TICK)
     if second != STOCK_TICK and not 0x0DE00020 <= second < 0x0DF6FFFC: sys.exit('unknown tick call %#x' % second)
     tick = compiled(['tick.c'], TICK_AT, ['-DNEXT=%#x' % second])

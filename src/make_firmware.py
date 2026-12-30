@@ -11,6 +11,7 @@ recipe.txt has one step per line, done from top to bottom:
   base experimental      the mods to start from: standard, experimental, or stock for none
   patch PATH             a patch on the mod sources
   mod PATH               a mod folder, added to the sources or put in place of the one with that name
+  ram-test               for the RAM loader only: the part of src/boot/ram-test that runs after a restart
   guard                  last: after three failed starts the deck opens Pioneer's recovery program
 
 Nothing outside src/, builds/ and the working folder is written. An existing
@@ -66,8 +67,8 @@ def recipe(name):
             continue
         kind, _, value = line.partition(' ')
         value = value.strip()
-        if kind == 'guard' and not value:
-            steps.append(('guard', ''))
+        if kind in ('guard', 'ram-test') and not value:
+            steps.append((kind, ''))
             continue
         if kind not in ('base', 'patch', 'mod') or not value:
             stop('%s line %d is not base, patch or mod: %s' % (path, number, line))
@@ -79,8 +80,10 @@ def recipe(name):
         stop('recipe.txt needs one line "base standard", "base experimental" or "base stock"')
     if ('guard', '') in steps[:-1]:
         stop('the line "guard" comes once, as the last step of recipe.txt')
-    if bases == ['stock'] and [kind for kind, value in steps] != ['base', 'guard']:
-        stop('"base stock" only goes with "guard"')
+    if ('ram-test', '') in steps and steps[-2:] != [('ram-test', ''), ('guard', '')]:
+        stop('the line "ram-test" comes right before "guard", which it needs')
+    if bases == ['stock'] and any(kind == 'patch' for kind, value in steps):
+        stop('"base stock" goes with "mod", "ram-test" and "guard" only')
     return bases[0], [step for step in steps if step[0] != 'base']
 
 
@@ -112,7 +115,7 @@ def assemble(steps, tree):
                     ignore=shutil.ignore_patterns('.git', '__pycache__', 'sh-elf', 'src'))
     added = []
     for kind, value in steps:
-        if kind == 'guard':
+        if kind in ('guard', 'ram-test'):
             continue                # added to the finished file, see cmd_build
         if kind == 'patch':
             done = subprocess.run(['patch', '-p1', '--forward', '--batch', '-i', inside(value)], cwd=tree, capture_output=True, text=True)
@@ -204,7 +207,7 @@ def cmd_build(name):
         sys.path[:0] = [tree + '/mods', tree + '/vendor/scripts/firmware', tree + '/vendor', os.path.join(WORK, 'cdj-350-mods')]
         import patcher  # before modelfw, which puts the other project's patcher.py first
         import modelfw, players.cdj350 as player
-        chosen = list(patcher.PROVEN) + (list(patcher.EXPERIMENTAL) if base == 'experimental' else [])
+        chosen = [] if base == 'stock' else list(patcher.PROVEN) + (list(patcher.EXPERIMENTAL) if base == 'experimental' else [])
         for mod in added:
             patch = modelfw.mod_patch(mod, 'cdj350')
             patcher.MODS[mod] = list(patch.MODS)
@@ -218,11 +221,15 @@ def cmd_build(name):
         try:
             with contextlib.redirect_stdout(log):
                 label = NAME.fullmatch(name).group(1)
-                if base == 'stock':
-                    data, chosen = stock, []
+                if not chosen:
+                    data = stock
                 else:
                     payloadbuild.build(chosen, 'cdj350')    # first by itself, so that a code error is shown in full
                     data = patcher.patch_update(stock, 'project', label, lambda text: None)
+                if ('ram-test', '') in steps:
+                    sys.path.insert(0, os.path.join(ROOT, 'src', 'boot', 'ram-test'))
+                    import add_start
+                    data = add_start.add(data, label, tree)
                 if ('guard', '') in steps:
                     sys.path.insert(0, os.path.join(ROOT, 'src', 'boot', 'boot-guard'))
                     import add_guard
